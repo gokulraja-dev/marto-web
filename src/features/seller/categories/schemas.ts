@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { Category, CategoryCreatePayload, CategoryUpdatePayload } from './types'
 
 /** Same reduction the backend uses to build the slug: keep only ASCII letters and digits. */
-function hasLatinAlphanumeric(name: string) {
+export function hasLatinAlphanumeric(name: string) {
   const ascii = Array.from(name.normalize('NFKD'))
     .filter((ch) => ch.charCodeAt(0) < 128)
     .join('')

@@ -9,7 +9,14 @@ import { CartPage } from '@/features/cart'
 import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
 import { MessagesPage } from '@/features/conversations'
 import { OrderDetailPage, OrdersPage } from '@/features/orders'
-import { SellerCategoriesPage, SellerHomePage, SellerProfilePage } from '@/features/seller'
+import {
+  SellerCategoriesPage,
+  SellerHomePage,
+  SellerProductEditPage,
+  SellerProductNewPage,
+  SellerProductsPage,
+  SellerProfilePage,
+} from '@/features/seller'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
 
 export const router = createBrowserRouter([
@@ -24,6 +31,9 @@ export const router = createBrowserRouter([
           { index: true, element: <SellerHomePage /> },
           { path: 'profile', element: <SellerProfilePage /> },
           { path: 'categories', element: <SellerCategoriesPage /> },
+          { path: 'products', element: <SellerProductsPage /> },
+          { path: 'products/new', element: <SellerProductNewPage /> },
+          { path: 'products/:productId', element: <SellerProductEditPage /> },
         ],
       },
     ],

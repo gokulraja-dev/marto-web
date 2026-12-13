@@ -27,11 +27,11 @@ export function SellerLayout() {
             <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-muted sm:inline">
               Seller
             </span>
-            <SellerNav className="hidden md:block" />
+            <SellerNav className="hidden lg:block" />
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
             {firstname && (
-              <span className="hidden text-sm text-ink-muted md:inline">{firstname}</span>
+              <span className="hidden text-sm text-ink-muted lg:inline">{firstname}</span>
             )}
             <Button
               variant="outline"
@@ -46,7 +46,7 @@ export function SellerLayout() {
           </div>
         </Container>
         {/* Small screens: the same links in a second row instead of a hamburger (only three). */}
-        <Container className="border-t border-line py-1 md:hidden">
+        <Container className="border-t border-line py-1 lg:hidden">
           <SellerNav className="-mx-3 overflow-x-auto" />
         </Container>
       </header>

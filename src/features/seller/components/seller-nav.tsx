@@ -6,6 +6,7 @@ const items = [
   { to: '/seller', label: 'Dashboard', end: true },
   { to: '/seller/profile', label: 'Store profile', end: true },
   { to: '/seller/categories', label: 'Categories', end: false },
+  { to: '/seller/products', label: 'Products', end: false },
   { to: '/account/messages', label: 'Messages', end: false },
 ]
 
