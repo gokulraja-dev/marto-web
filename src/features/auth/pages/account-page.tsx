@@ -30,13 +30,22 @@ export function AccountPage() {
           </div>
         ))}
       </dl>
-      <Link
-        to="/account/addresses"
-        className="mt-8 flex max-w-xl items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
-      >
-        <span className="font-medium">Saved addresses</span>
-        <span aria-hidden>→</span>
-      </Link>
+      <div className="mt-8 grid max-w-xl gap-3">
+        <Link
+          to="/account/orders"
+          className="flex items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
+        >
+          <span className="font-medium">My orders</span>
+          <span aria-hidden>→</span>
+        </Link>
+        <Link
+          to="/account/addresses"
+          className="flex items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
+        >
+          <span className="font-medium">Saved addresses</span>
+          <span aria-hidden>→</span>
+        </Link>
+      </div>
     </Container>
   )
 }

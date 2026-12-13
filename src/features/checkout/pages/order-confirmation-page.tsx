@@ -3,18 +3,9 @@ import { CheckCircle2 } from 'lucide-react'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { formatPrice, formatQuantity } from '@/lib/format'
+import { OrderStatusBadge } from '@/features/orders'
 import { useDocumentTitle } from '@/lib/use-document-title'
-import type { ConfirmationState, Order, OrderStatus } from '../types'
-
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  REQUESTED: 'Requested',
-  ACCEPTED: 'Accepted',
-  REJECTED: 'Rejected',
-  DISPATCHED: 'Dispatched',
-  DELIVERED: 'Delivered',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-}
+import type { ConfirmationState, Order } from '../types'
 
 /** Router state is untrusted input (history can be edited); accept only the expected shape. */
 function readState(value: unknown): ConfirmationState | null {
@@ -52,9 +43,7 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
             </span>
           </p>
         </div>
-        <span className="bg-lime px-2.5 py-1 font-mono text-xs uppercase tracking-widest text-forest">
-          {STATUS_LABEL[order.status] ?? order.status}
-        </span>
+        <OrderStatusBadge status={order.status} />
       </div>
 
       <ul className="divide-y divide-line">
@@ -127,6 +116,16 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
           </div>
         )}
       </div>
+
+      <div className="mt-6 border-t border-line pt-5">
+        <Link
+          to={`/account/orders/${order.id}`}
+          aria-label={`View details for order ${order.order_number}`}
+          className={buttonStyles({ variant: 'outline', size: 'sm' })}
+        >
+          View order details
+        </Link>
+      </div>
     </article>
   )
 }
@@ -186,7 +185,10 @@ export function OrderConfirmationPage() {
         <Link to="/" className={buttonStyles({ variant: 'accent' })}>
           Continue browsing
         </Link>
-        <Link to="/cart" className={buttonStyles({ variant: 'outline' })}>
+        <Link to="/account/orders" className={buttonStyles({ variant: 'outline' })}>
+          My orders
+        </Link>
+        <Link to="/cart" className={buttonStyles({ variant: 'ghost' })}>
           View cart
         </Link>
       </div>

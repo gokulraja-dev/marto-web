@@ -180,9 +180,17 @@ export function CheckoutPage() {
       ) : cart.items.length === 0 ? (
         <div className="mt-10">
           <EmptyState title="Your cart is empty">
-            {possiblyPlaced
-              ? 'If you just tried to place an order request, it probably went through. Orders can’t be viewed in the app yet.'
-              : 'Add products before checking out.'}
+            {possiblyPlaced ? (
+              <>
+                If you just tried to place an order request, it probably went through. Check{' '}
+                <Link to="/account/orders" className="font-medium text-forest underline">
+                  My orders
+                </Link>{' '}
+                to confirm.
+              </>
+            ) : (
+              'Add products before checking out.'
+            )}
             <div>
               <Link to="/" className={`${buttonStyles({ variant: 'accent' })} mt-4`}>
                 Browse products

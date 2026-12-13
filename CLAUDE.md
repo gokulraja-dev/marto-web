@@ -73,7 +73,7 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Prices are bare numbers from the API; `formatPrice` assumes INR until the backend provides a currency. `price: null` renders "Price on request".
 - Images are optional in the API. Always render through `components/ui/photo.tsx` so missing/broken images show a designed fallback instead of a gap.
 - Storefront homepage filters live in URL params (`search`, `domain`, `category`, `seller`).
-- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/cart`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
+- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/account/addresses`, `/account/orders`, `/account/orders/:orderId`, `/cart`, `/checkout`, `/orders/confirmation`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
 - The seller storefront schema (`GET /storefront/{slug}`) has no seller id and its products lack category/seller fields; map them to `ProductSummary` for `ProductCard`. A product's seller slug is not in the product response — resolve it from `useSellers()` by `seller_id`.
 - Treat 404 as "not found" (`isNotFound`), anything else as a retryable error.
 
@@ -113,3 +113,15 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - The cart is refetched after every outcome and never cleared locally. There is no orders query yet, so nothing else is invalidated.
 - The confirmation page renders from router state only (`{orders, sellerNames}`); seller names are captured from the cart at submit time because the response has only `seller_id`. Missing/invalid state redirects to `/cart`; missing names show a neutral fallback.
 - No conversation link: the frontend has no messaging routes. Add one only once a conversations UI exists (`GET /conversations` returns `order_id` for each).
+
+## Orders (features/orders)
+
+- Buyer-only routes `/account/orders` (list) and `/account/orders/:orderId` (detail), linked from `/account` and from each order on the checkout confirmation page.
+- Contract: `GET /orders/buyer?page&limit` (`items,total,page,limit,total_pages`, newest first, limit default 20), `GET /orders/{id}` (404 if not the buyer's), `PATCH /orders/buyer/{id}/cancel` (REQUESTED/ACCEPTED), `PATCH /orders/buyer/{id}/confirm-receipt` (DELIVERED). No status history, search or filters exist; none are faked.
+- Order types live in `types/order.ts` (shared with checkout). Query keys: `['orders','list',{page,limit}]`, `['orders','detail',id]`; every cancel/confirm mutation invalidates `ORDERS_KEY` in `onSettled` (also on error, so a lost race shows the real status). Checkout also invalidates it. Nothing is changed optimistically.
+- The page number lives in `?page=`; anything not a positive integer is treated as page 1, a page past the end shows a "last page" link.
+- Seller names: the order has only `seller_id`, so `useSellers()` (storefront public API) is matched by id. Discovery lists only active sellers with an active product, so a missing seller shows the neutral "Seller".
+- The detail page shows the order's own delivery snapshot (never the address book). `null` prices/totals render "Price on request".
+- Cancel / confirm-receipt use the inline confirm-group pattern (no modal component exists) with a synchronous `useRef` in-flight guard. 400/409 show the backend `detail`; 404 and 503 get fixed copy (`errors.ts`).
+- Dates: use `lib/date.ts`. List/detail timestamps have no timezone suffix but are UTC; `parseApiDate` appends `Z` when missing. Never call `new Date(value)` on an API timestamp directly.
+- No conversation link: there is still no messaging UI.
