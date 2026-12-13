@@ -4,6 +4,7 @@ import { NotFoundPage } from '@/app/not-found-page'
 import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/auth'
 import { AddressesPage } from '@/features/addresses'
 import { CartPage } from '@/features/cart'
+import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
 
 export const router = createBrowserRouter([
@@ -22,6 +23,8 @@ export const router = createBrowserRouter([
           { path: 'account', element: <AccountPage /> },
           { path: 'account/addresses', element: <AddressesPage /> },
           { path: 'cart', element: <CartPage /> },
+          { path: 'checkout', element: <CheckoutPage /> },
+          { path: 'orders/confirmation', element: <OrderConfirmationPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

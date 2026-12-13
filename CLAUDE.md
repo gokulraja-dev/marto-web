@@ -102,3 +102,14 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - The backend never auto-promotes a default (deleting the default leaves none) and ignores `is_default` in POST/PATCH: the UI shows a "No default address" hint and an explicit "Make default" action.
 - Text fields are trimmed; blank optional fields (`address_line_2`, `landmark`) are sent as `null`. Phone: digits, optional `+`, spaces, `-`, `()`, 7–20 chars. Country is prefilled `India` but never hardcoded in the schema.
 - 422 array errors map to fields via `getFieldErrors` (`lib/errors.ts`); other errors go to the form-level message.
+
+## Checkout (features/checkout)
+
+- Buyer-only routes `/checkout` and `/orders/confirmation` (inside `RequireRole`). Entry point: "Proceed to checkout" in the cart summary.
+- `POST /orders/checkout` takes only `{address_id, notes}`; the backend orders whatever is in the buyer's cart. Before sending, the page refetches the cart and refuses to submit if it differs from what was reviewed (other-tab edits).
+- Address and cart data are reused through `@/features/addresses` (`useAddresses`) and `@/features/cart` (`useCart`, `CART_KEY`). No address form is embedded.
+- Submission: synchronous `useRef` in-flight guard; never auto-retried. 503 (`Retry-After`) allows a deliberate manual retry; a response-less failure means the outcome is uncertain, so submit stays disabled until the buyer checks the cart.
+- Error mapping lives in `features/checkout/errors.ts` (404 address, 409 stale-cart vs `Inventory for …`, 400 shows backend detail, 503, uncertain). 409s are told apart by message text.
+- The cart is refetched after every outcome and never cleared locally. There is no orders query yet, so nothing else is invalidated.
+- The confirmation page renders from router state only (`{orders, sellerNames}`); seller names are captured from the cart at submit time because the response has only `seller_id`. Missing/invalid state redirects to `/cart`; missing names show a neutral fallback.
+- No conversation link: the frontend has no messaging routes. Add one only once a conversations UI exists (`GET /conversations` returns `order_id` for each).

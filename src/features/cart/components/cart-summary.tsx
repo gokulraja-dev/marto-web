@@ -1,8 +1,9 @@
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router-dom'
+import { buttonStyles } from '@/components/ui/button-styles'
 import { formatPrice } from '@/lib/format'
 import type { Cart } from '../types'
 
-/** Order overview. Checkout is not built yet, so its button is disabled and says so. */
+/** Order overview with the entry point to checkout. */
 export function CartSummary({ cart }: { cart: Cart }) {
   return (
     <aside
@@ -40,10 +41,9 @@ export function CartSummary({ cart }: { cart: Cart }) {
         </p>
       )}
 
-      <Button size="lg" className="mt-6 w-full" disabled>
+      <Link to="/checkout" className={`${buttonStyles({ size: 'lg' })} mt-6 w-full`}>
         Proceed to checkout
-      </Button>
-      <p className="mt-3 text-sm text-ink-muted">Checkout isn’t available yet.</p>
+      </Link>
       <p className="mt-4 border-t border-line pt-4 text-sm text-ink-muted">
         Payment and delivery terms are agreed directly with each seller.
       </p>
