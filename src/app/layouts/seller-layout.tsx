@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { Logo } from '@/components/ui/logo'
 import { useLogout } from '@/features/auth'
+import { NotificationBell } from '@/features/notifications'
 import { SellerNav } from '@/features/seller'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -33,6 +34,7 @@ export function SellerLayout() {
             {firstname && (
               <span className="hidden text-sm text-ink-muted lg:inline">{firstname}</span>
             )}
+            <NotificationBell />
             <Button
               variant="outline"
               size="sm"
