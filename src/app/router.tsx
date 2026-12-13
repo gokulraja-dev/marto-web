@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { RootLayout } from '@/app/layouts/root-layout'
 import { RoleAwareLayout } from '@/app/layouts/role-aware-layout'
 import { SellerLayout } from '@/app/layouts/seller-layout'
+import { ErrorFallback } from '@/components/error-fallback'
 import { NotFoundPage } from '@/app/not-found-page'
 import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/auth'
 import { AddressesPage } from '@/features/addresses'
@@ -21,10 +22,15 @@ import {
 } from '@/features/seller'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
 
+// React Router catches render errors inside routes itself, so each top-level route needs an
+// errorElement; the ErrorBoundary in main.tsx covers everything outside the router.
+const errorElement = <ErrorFallback />
+
 export const router = createBrowserRouter([
   // Seller area: its own shell, seller-only. Not nested in the buyer RootLayout.
   {
     element: <RequireRole roles={['SELLER']} />,
+    errorElement,
     children: [
       {
         path: 'seller',
@@ -46,6 +52,7 @@ export const router = createBrowserRouter([
   // inside the layout so anonymous users and admins are handled exactly as before.
   {
     element: <RoleAwareLayout />,
+    errorElement,
     children: [
       {
         element: <RequireRole roles={['BUYER', 'SELLER']} />,
@@ -58,6 +65,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <RootLayout />,
+    errorElement,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'products/:productId', element: <ProductDetailPage /> },

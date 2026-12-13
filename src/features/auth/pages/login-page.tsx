@@ -10,17 +10,20 @@ import { parseApiError } from '../api-errors'
 import { useLogin } from '../api/use-auth-mutations'
 import { AuthLayout } from '../components/auth-layout'
 import { SessionLoading } from '../components/session-loading'
+import { homePathFor } from '../home-path'
 import { loginSchema, type LoginValues } from '../schemas'
 
 interface LoginState {
   from?: string
   registered?: boolean
   email?: string
+  role?: 'BUYER' | 'SELLER'
 }
 
 export function LoginPage() {
   useDocumentTitle('Sign in')
   const status = useAuthStore((s) => s.status)
+  const role = useAuthStore((s) => s.user?.role)
   const state = (useLocation().state as LoginState | null) ?? {}
   const login = useLogin()
 
@@ -36,7 +39,7 @@ export function LoginPage() {
 
   if (status === 'initializing') return <SessionLoading />
   // Signed in (including right after a successful login): continue to where they were headed.
-  if (status === 'authenticated') return <Navigate to={state.from ?? '/'} replace />
+  if (status === 'authenticated') return <Navigate to={state.from ?? homePathFor(role)} replace />
 
   function onSubmit(values: LoginValues) {
     login.mutate(values, {
@@ -60,7 +63,9 @@ export function LoginPage() {
       {state.registered && (
         <p role="status" className="mb-6 flex items-start gap-3 bg-sage p-4 text-sm text-forest">
           <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0" />
-          Account created. Sign in to continue.
+          {state.role === 'SELLER'
+            ? 'Account created. Sign in to set up your seller profile.'
+            : 'Account created. Sign in to continue.'}
         </p>
       )}
 

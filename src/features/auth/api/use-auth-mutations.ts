@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth-store'
-import { fetchCurrentUser, login, logoutRequest, registerBuyer } from './auth-api'
+import { fetchCurrentUser, login, logoutRequest, registerUser } from './auth-api'
 import { endSession } from './session'
 
 export function useRegister() {
-  return useMutation({ mutationFn: registerBuyer })
+  return useMutation({ mutationFn: registerUser })
 }
 
 export function useLogin() {

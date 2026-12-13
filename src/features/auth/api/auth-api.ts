@@ -7,6 +7,7 @@ export interface RegisterPayload {
   lastname: string
   email: string
   password: string
+  role: 'BUYER' | 'SELLER'
 }
 
 interface TokenResponse {
@@ -14,9 +15,9 @@ interface TokenResponse {
   token_type: string
 }
 
-/** POST /user — buyers only: the role is always BUYER. Responds 201 `{ detail }`, no tokens. */
-export async function registerBuyer(payload: RegisterPayload) {
-  const { data } = await apiClient.post<{ detail: string }>('/user', { ...payload, role: 'BUYER' })
+/** POST /user — role is BUYER or SELLER (ADMIN is rejected). Responds 201 `{ detail }`, no tokens. */
+export async function registerUser(payload: RegisterPayload) {
+  const { data } = await apiClient.post<{ detail: string }>('/user', payload)
   return data
 }
 
