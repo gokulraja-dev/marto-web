@@ -12,6 +12,8 @@ import { OrderDetailPage, OrdersPage } from '@/features/orders'
 import {
   SellerCategoriesPage,
   SellerHomePage,
+  SellerOrderDetailPage,
+  SellerOrdersPage,
   SellerProductEditPage,
   SellerProductNewPage,
   SellerProductsPage,
@@ -34,6 +36,8 @@ export const router = createBrowserRouter([
           { path: 'products', element: <SellerProductsPage /> },
           { path: 'products/new', element: <SellerProductNewPage /> },
           { path: 'products/:productId', element: <SellerProductEditPage /> },
+          { path: 'orders', element: <SellerOrdersPage /> },
+          { path: 'orders/:orderId', element: <SellerOrderDetailPage /> },
         ],
       },
     ],
