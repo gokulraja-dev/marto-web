@@ -16,7 +16,7 @@ export function SiteHeader({ actions }: { actions?: ReactNode }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory">
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-10">
           <Logo />
           {/* Section links are hidden on small screens to leave room for the account controls. */}
