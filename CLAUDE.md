@@ -1,0 +1,94 @@
+# Marto Web
+
+Frontend for **Marto**, a buyer–seller marketplace. Sellers list products; buyers discover them and place orders. Buyers and sellers talk through the platform, but **payments and commercial negotiation happen outside it**. Roles: `BUYER`, `SELLER`, `ADMIN` (one role per account).
+
+The backend is a separate FastAPI app. This repo only consumes it.
+
+## Commands
+- `npm run dev` — Vite dev server
+- `npm run typecheck` — `tsc -b --noEmit` (must pass)
+- `npm run lint` — ESLint (must pass)
+- `npm run build` — typecheck + production build
+- Copy `.env.example` to `.env`. In dev the browser calls `/api/*` on the Vite server, which proxies to FastAPI (`VITE_DEV_API_TARGET`, default `http://localhost:8000`) because the API sends no CORS headers. Image paths from the API (`/media/...`) go through `mediaUrl()` in `lib/config.ts`.
+- API contract: backend repo is `../marto-ecommerce/marto-api`; generate the spec with `app.openapi()`. Feature `types.ts` files mirror those schemas by hand — keep them in sync.
+
+## Stack
+React 19, TypeScript (strict), Vite, Tailwind CSS v4 (CSS-first config), React Router, TanStack Query, Zustand, Axios, React Hook Form + Zod, Lucide React, Motion (`motion/react`). Fonts: Geist Variable / Geist Mono Variable via Fontsource.
+
+## Folder structure
+```
+src/
+  app/            providers, router, layouts (root now; seller/admin layouts later)
+  components/
+    ui/           design-system primitives (Button, Container, Logo, ...)
+    layout/       shell pieces (SiteHeader, SiteFooter)
+  features/<domain>/   auth, storefront, products, cart, orders,
+                       conversations, notifications, seller, admin
+    api/          request functions + query hooks for that domain
+    components/   UI used only by that domain
+    pages/        route-level components
+  lib/            api-client, query-client, cn
+  stores/         Zustand stores (client state only)
+  styles/         index.css — Tailwind import + design tokens
+  types/          cross-feature types (e.g. Role)
+```
+
+## Architectural rules
+1. **Never invent backend endpoints or response shapes.** Only call APIs the user has documented or that exist in the backend's OpenAPI spec. If unknown, ask. Types marked "provisional" must be reconciled with the real contract.
+2. **No fake functionality.** No mock data presented as real, no dead buttons that pretend to work. Placeholder UI must be clearly placeholder and only link to routes that exist.
+3. Features own their code. A feature may import from `components/`, `lib/`, `stores/`, `types/`. It may use another feature only through that feature's `index.ts` public API (e.g. storefront uses `ProductCard` from `@/features/products`) — **never its internal files**. Generic UI moves up to `components/` or `lib/`.
+4. **Server state lives in TanStack Query; Zustand is for client state only** (session, UI prefs, cart draft if the API has no cart). Don't copy query data into stores.
+5. Components never call Axios directly. Use `apiClient` from `lib/api-client.ts` inside a feature's `api/` module and expose query/mutation hooks.
+6. Forms: React Hook Form + Zod schema (`zodResolver`). Validate with Zod at the form boundary.
+7. Role-based access uses the `RequireRole` layout-route guard from `features/auth`; it is UX only, the backend remains the source of truth for authorization. Buyer-only pages go inside `<RequireRole roles={['BUYER']} />` in `app/router.tsx`.
+8. Use the `@/` alias for imports from `src/`. Named exports; one component per file; files are kebab-case.
+9. Keep abstractions minimal. No generic wrapper components until three real uses exist.
+
+## Design system
+Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities they generate, never raw hex in components.
+
+| Token | Value | Use |
+|---|---|---|
+| `forest` | `#173D32` | primary: text on light, buttons, footer |
+| `lime` | `#D8F078` | accent: highlights, primary CTA on dark/ivory — sparingly |
+| `ivory` | `#F7F6F0` | page background |
+| `charcoal` | `#202522` | body text |
+| `sage` | `#E5EDE5` | secondary surfaces, hover states |
+| `ink-muted`, `line` | neutrals | secondary text, hairline borders |
+
+- Typography: `font-sans` (Geist) default; `font-mono` for IDs, prices tables, order numbers, labels. Use `text-display` for hero headlines.
+- Editorial feel: strong type hierarchy, generous whitespace, hairline borders over shadows, restrained radii (`rounded-sm`/`rounded-md`; avoid rounding everything).
+- Product imagery is the hero: consistent aspect ratios (e.g. 4:5), `object-cover`, reserve space to prevent layout shift, always meaningful `alt`.
+- Motion: subtle (fade/translate, hover transitions ≤ 200–600 ms). Respect `prefers-reduced-motion` (global rule exists).
+- Avoid: heavy gradients, glassmorphism, shadow-laden card grids, dashboard-template look.
+- Accessibility: semantic elements, visible focus (global `:focus-visible`), labelled icon buttons, 4.5:1 contrast (note: lime text on ivory fails — put forest on lime, never lime on ivory), keyboard-operable menus.
+- Responsive: mobile-first; verify mobile, tablet, desktop.
+
+## Conventions
+- TypeScript strict; no `any`. Prefer `type`/`interface` colocated with the feature.
+- Prettier: no semicolons, single quotes, 100 cols.
+- Keep components small and readable; prefer composition over configuration props.
+
+## Data & UX conventions
+- Prices are bare numbers from the API; `formatPrice` assumes INR until the backend provides a currency. `price: null` renders "Price on request".
+- Images are optional in the API. Always render through `components/ui/photo.tsx` so missing/broken images show a designed fallback instead of a gap.
+- Storefront homepage filters live in URL params (`search`, `domain`, `category`, `seller`).
+- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/cart`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
+- The seller storefront schema (`GET /storefront/{slug}`) has no seller id and its products lack category/seller fields; map them to `ProductSummary` for `ProductCard`. A product's seller slug is not in the product response — resolve it from `useSellers()` by `seller_id`.
+- Treat 404 as "not found" (`isNotFound`), anything else as a retryable error.
+
+## Authentication (features/auth)
+- Contract: `POST /user` (role always `BUYER`), `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`. Login returns only `{access_token}`; the role comes from `/auth/me`.
+- **Access token lives in memory only** (`stores/auth-store.ts`). Never put it in localStorage/sessionStorage. The refresh token is an HttpOnly cookie the frontend can't read.
+- `installSessionInterceptors()` (called in `main.tsx`) adds the Bearer header and refreshes on 401: one shared in-flight refresh, each request retried at most once, never for `/auth/login|refresh|logout`, never on 403. A failed refresh ends the session.
+- Startup: `SessionBootstrap` runs `restoreSession()` (refresh → `/auth/me`). Status is `initializing` until it finishes; guards and the header must handle all three statuses.
+- The backend scopes the cookie to `Path=/auth`; the Vite dev proxy rewrites it to `/api/auth` (`cookiePathRewrite`). Production needs the app and API on the same site, plus CORS with credentials on the API.
+- Logout: `endSession({ byUser: true })` clears the store and the query cache. No server-side revocation exists.
+
+## Cart (features/cart)
+- Contract: `GET /cart`, `POST /cart/items` (ADDS to the existing line's quantity), `PATCH /cart/items/{id}` (sets the exact quantity), `DELETE /cart/items/{id}`, `DELETE /cart`. All BUYER-only; there is no guest cart.
+- Server state lives under the query key `['cart']`; every cart mutation invalidates it (also on error). `useCart()` only fetches for a signed-in BUYER.
+- Add to cart exists only on the product page (`AddToCart`); no quick-add on product cards. Quantity starts at the product's minimum order quantity; decimals are allowed.
+- Client validation (`quantity.ts`) mirrors the backend minimum/stock rules, but the backend stays authoritative: its `detail` messages are shown as-is via `getErrorMessage`.
+- `null` unit_price/line_total/subtotal/total_amount means "Price on request": never compute or invent prices.
+- Guard against double submits with a synchronous ref as well as `isPending` (a disabled focused input fires `blur`, which re-commits the same value).
