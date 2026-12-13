@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/container'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useAuthStore } from '@/stores/auth-store'
@@ -29,6 +30,13 @@ export function AccountPage() {
           </div>
         ))}
       </dl>
+      <Link
+        to="/account/addresses"
+        className="mt-8 flex max-w-xl items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
+      >
+        <span className="font-medium">Saved addresses</span>
+        <span aria-hidden>→</span>
+      </Link>
     </Container>
   )
 }

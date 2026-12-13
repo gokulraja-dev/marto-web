@@ -92,3 +92,13 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Client validation (`quantity.ts`) mirrors the backend minimum/stock rules, but the backend stays authoritative: its `detail` messages are shown as-is via `getErrorMessage`.
 - `null` unit_price/line_total/subtotal/total_amount means "Price on request": never compute or invent prices.
 - Guard against double submits with a synchronous ref as well as `isPending` (a disabled focused input fires `blur`, which re-commits the same value).
+
+## Addresses (features/addresses)
+
+- Buyer-only route `/account/addresses` (inside `RequireRole`), linked from `/account`. Inline add/edit form, no modal.
+- Query key `['addresses']`; every mutation invalidates it in `onSettled` (also on error, so stale 404s resync).
+- Mutation `onSuccess`/`onError` are passed at hook level (`useAddressMutation`) so notices still fire after the card unmounts (e.g. delete). Per-call `mutate(…, {onSuccess})` callbacks do not.
+- Cards/forms use a synchronous `useRef` in-flight guard (reset in both success and error) against double clicks.
+- The backend never auto-promotes a default (deleting the default leaves none) and ignores `is_default` in POST/PATCH: the UI shows a "No default address" hint and an explicit "Make default" action.
+- Text fields are trimmed; blank optional fields (`address_line_2`, `landmark`) are sent as `null`. Phone: digits, optional `+`, spaces, `-`, `()`, 7–20 chars. Country is prefilled `India` but never hardcoded in the schema.
+- 422 array errors map to fields via `getFieldErrors` (`lib/errors.ts`); other errors go to the form-level message.
