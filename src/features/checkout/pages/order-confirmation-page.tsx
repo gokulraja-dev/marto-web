@@ -171,7 +171,7 @@ export function OrderConfirmationPage() {
           <li>
             Payment is arranged directly with each seller. Marto has not collected any payment.
           </li>
-          <li>Messaging with sellers isn’t available in the app yet.</li>
+          <li>You can message each seller from the order’s details page.</li>
         </ul>
       </section>
 

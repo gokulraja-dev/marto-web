@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, MessageSquare } from 'lucide-react'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -101,7 +101,15 @@ export function OrderDetailPage() {
                 {order.order_number}
               </h1>
             </div>
-            <OrderStatusBadge status={order.status} className="mt-1" />
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <Link
+                to={`/account/messages/${order.id}`}
+                className={buttonStyles({ variant: 'outline', size: 'sm' })}
+              >
+                <MessageSquare aria-hidden className="size-4" /> Message seller
+              </Link>
+              <OrderStatusBadge status={order.status} />
+            </div>
           </div>
 
           <div

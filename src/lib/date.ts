@@ -24,6 +24,21 @@ const dateTime = new Intl.DateTimeFormat('en-IN', {
   minute: '2-digit',
 })
 
+const timeOnly = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' })
+
+export function formatTime(value: string | null | undefined) {
+  const date = parseApiDate(value)
+  return date ? timeOnly.format(date) : ''
+}
+
+/** Local calendar day (`YYYY-MM-DD`) of a backend timestamp, for grouping by day. */
+export function dayKey(value: string | null | undefined) {
+  const date = parseApiDate(value)
+  if (!date) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 export function formatDate(value: string | null | undefined) {
   const date = parseApiDate(value)
   return date ? dateOnly.format(date) : '—'

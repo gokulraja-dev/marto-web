@@ -1,12 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/auth-store'
-import { cancelOrder, confirmOrderReceipt, fetchBuyerOrders, fetchOrder } from './orders-api'
+import {
+  cancelOrder,
+  confirmOrderReceipt,
+  fetchBuyerOrders,
+  fetchOrder,
+  fetchSellerOrders,
+} from './orders-api'
 
 export const ORDERS_KEY = ['orders'] as const
 export const ORDERS_PAGE_SIZE = 20
 
 function useIsBuyer() {
   return useAuthStore((s) => s.status === 'authenticated' && s.user?.role === 'BUYER')
+}
+
+function useIsSeller() {
+  return useAuthStore((s) => s.status === 'authenticated' && s.user?.role === 'SELLER')
+}
+
+/** BUYER or SELLER: the backend lets each read only their own orders. */
+function useIsParticipant() {
+  return useAuthStore(
+    (s) => s.status === 'authenticated' && (s.user?.role === 'BUYER' || s.user?.role === 'SELLER'),
+  )
 }
 
 /** One page of the buyer's orders. The previous page stays on screen while the next loads. */
@@ -20,13 +37,26 @@ export function useBuyerOrders(page: number, limit = ORDERS_PAGE_SIZE) {
   })
 }
 
-/** `orderId` is undefined for a malformed URL segment: no request is made for it. */
+/** One page of the seller's own orders (used to give conversations an order number/status). */
+export function useSellerOrders(page: number, limit = ORDERS_PAGE_SIZE) {
+  const isSeller = useIsSeller()
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'seller', 'list', { page, limit }],
+    queryFn: () => fetchSellerOrders(page, limit),
+    enabled: isSeller,
+  })
+}
+
+/**
+ * `orderId` is undefined for a malformed URL segment: no request is made for it. Works for the
+ * order's buyer and seller (GET /orders/{id} returns 404 for anyone else).
+ */
 export function useOrder(orderId: number | undefined) {
-  const isBuyer = useIsBuyer()
+  const isParticipant = useIsParticipant()
   return useQuery({
     queryKey: [...ORDERS_KEY, 'detail', orderId],
     queryFn: () => fetchOrder(orderId!),
-    enabled: isBuyer && orderId !== undefined,
+    enabled: isParticipant && orderId !== undefined,
   })
 }
 

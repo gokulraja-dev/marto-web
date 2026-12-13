@@ -6,6 +6,11 @@ export async function fetchBuyerOrders(page: number, limit: number) {
   return (await apiClient.get<OrdersPage>('/orders/buyer', { params: { page, limit } })).data
 }
 
+/** GET /orders/seller — the seller's own orders, newest first. `page` ≥ 1, `limit` 1–100. */
+export async function fetchSellerOrders(page: number, limit: number) {
+  return (await apiClient.get<OrdersPage>('/orders/seller', { params: { page, limit } })).data
+}
+
 /** GET /orders/{id} — 404 when the order doesn't exist or isn't the buyer's. */
 export async function fetchOrder(orderId: number) {
   return (await apiClient.get<Order>(`/orders/${orderId}`)).data

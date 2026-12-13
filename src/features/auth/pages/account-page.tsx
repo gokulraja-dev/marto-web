@@ -39,6 +39,13 @@ export function AccountPage() {
           <span aria-hidden>→</span>
         </Link>
         <Link
+          to="/account/messages"
+          className="flex items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
+        >
+          <span className="font-medium">Messages</span>
+          <span aria-hidden>→</span>
+        </Link>
+        <Link
           to="/account/addresses"
           className="flex items-center justify-between border border-line px-5 py-4 text-forest hover:border-forest"
         >

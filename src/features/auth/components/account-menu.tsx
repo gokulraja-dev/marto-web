@@ -33,6 +33,15 @@ export function AccountMenu() {
 
   return (
     <div className="flex items-center gap-2 sm:gap-4">
+      {(user.role === 'BUYER' || user.role === 'SELLER') && (
+        <Link
+          to="/account/messages"
+          // Buyers also reach Messages from Account; sellers have no other entry point.
+          className={`rounded-sm px-1 text-sm font-medium text-forest hover:underline hover:underline-offset-4 ${user.role === 'BUYER' ? 'hidden sm:inline' : ''}`}
+        >
+          Messages
+        </Link>
+      )}
       {user.role === 'BUYER' ? (
         <Link
           to="/account"
@@ -46,6 +55,7 @@ export function AccountMenu() {
       <Button
         variant="outline"
         size="sm"
+        className="whitespace-nowrap"
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
       >

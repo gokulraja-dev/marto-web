@@ -5,6 +5,7 @@ import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/au
 import { AddressesPage } from '@/features/addresses'
 import { CartPage } from '@/features/cart'
 import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
+import { MessagesPage } from '@/features/conversations'
 import { OrderDetailPage, OrdersPage } from '@/features/orders'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
 
@@ -28,6 +29,14 @@ export const router = createBrowserRouter([
           { path: 'cart', element: <CartPage /> },
           { path: 'checkout', element: <CheckoutPage /> },
           { path: 'orders/confirmation', element: <OrderConfirmationPage /> },
+        ],
+      },
+      // Conversations are shared by buyers and sellers; admins are turned away by the guard.
+      {
+        element: <RequireRole roles={['BUYER', 'SELLER']} />,
+        children: [
+          { path: 'account/messages', element: <MessagesPage /> },
+          { path: 'account/messages/:orderId', element: <MessagesPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

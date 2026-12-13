@@ -73,7 +73,7 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Prices are bare numbers from the API; `formatPrice` assumes INR until the backend provides a currency. `price: null` renders "Price on request".
 - Images are optional in the API. Always render through `components/ui/photo.tsx` so missing/broken images show a designed fallback instead of a gap.
 - Storefront homepage filters live in URL params (`search`, `domain`, `category`, `seller`).
-- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/account/addresses`, `/account/orders`, `/account/orders/:orderId`, `/cart`, `/checkout`, `/orders/confirmation`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
+- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/account/addresses`, `/account/orders`, `/account/orders/:orderId`, `/account/messages[/:orderId]` (buyer + seller), `/cart`, `/checkout`, `/orders/confirmation`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
 - The seller storefront schema (`GET /storefront/{slug}`) has no seller id and its products lack category/seller fields; map them to `ProductSummary` for `ProductCard`. A product's seller slug is not in the product response — resolve it from `useSellers()` by `seller_id`.
 - Treat 404 as "not found" (`isNotFound`), anything else as a retryable error.
 
@@ -112,7 +112,7 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Error mapping lives in `features/checkout/errors.ts` (404 address, 409 stale-cart vs `Inventory for …`, 400 shows backend detail, 503, uncertain). 409s are told apart by message text.
 - The cart is refetched after every outcome and never cleared locally. There is no orders query yet, so nothing else is invalidated.
 - The confirmation page renders from router state only (`{orders, sellerNames}`); seller names are captured from the cart at submit time because the response has only `seller_id`. Missing/invalid state redirects to `/cart`; missing names show a neutral fallback.
-- No conversation link: the frontend has no messaging routes. Add one only once a conversations UI exists (`GET /conversations` returns `order_id` for each).
+- The confirmation page links each order to its details page; messaging is reached from there (see Conversations).
 
 ## Orders (features/orders)
 
@@ -124,4 +124,17 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - The detail page shows the order's own delivery snapshot (never the address book). `null` prices/totals render "Price on request".
 - Cancel / confirm-receipt use the inline confirm-group pattern (no modal component exists) with a synchronous `useRef` in-flight guard. 400/409 show the backend `detail`; 404 and 503 get fixed copy (`errors.ts`).
 - Dates: use `lib/date.ts`. List/detail timestamps have no timezone suffix but are UTC; `parseApiDate` appends `Z` when missing. Never call `new Date(value)` on an API timestamp directly.
-- No conversation link: there is still no messaging UI.
+- Messaging is linked from the order detail page ("Message seller", `/account/messages/:orderId`).
+- `useOrder` works for BUYER and SELLER (the backend enforces ownership); `useBuyerOrders` stays buyer-only; `useSellerOrders` (`GET /orders/seller`) is SELLER-only. These, `useSellerNames` and `OrderStatusBadge` are exported for other features.
+
+## Conversations (features/conversations)
+
+- Routes `/account/messages` (list) and `/account/messages/:orderId` (thread) inside `<RequireRole roles={['BUYER','SELLER']} />`; ADMIN is turned away by the guard. Wide screens show list + thread; on mobile the list and the thread are separate screens (back link in the thread header). `:orderId` must be a positive integer or no request is made.
+- Contract: `GET /conversations` (bare array, ids only: no names, preview, unread count or order status), `GET /conversations/{order_id}/messages?skip&limit` (oldest first, limit ≤ 100, does NOT mark read), `POST …/messages` `{message}` (1–2000), `PATCH …/read` (marks only the OTHER participant's messages read). Conversations exist from checkout, one per order.
+- Identity: a message is mine when `message.sender_id === user.id` (`useAuthStore`). `conversation.buyer_id` is a user id but **`seller_id` is a sellers-table id**: never compare it with `user.id`; use `user.role` for which side I am.
+- History (`history.ts`): the thread is one cached array under `['conversations','messages',orderId]`. The first fetch pages sequentially (`skip=0,100,200…`, limit 100) until a short page; every poll re-reads `skip=max(0, loaded−50)` (+ following pages) and merges by id, so new messages and recent read states arrive without re-downloading everything. Limitation: read-state changes to messages older than that tail are not refreshed until a reload. No total/cursor is invented.
+- Polling: thread 10 s, list 30 s, with `refetchOnWindowFocus: true` (the global default is off). TanStack pauses intervals while the tab is hidden. A 404 stops polling.
+- Read state: when the tab is visible and there are incoming unread messages (`!is_read && sender_id !== user.id`) not yet offered, one `PATCH /read` is sent (never two at once, never for the same ids twice); on success only those ids are marked read locally. For my own messages `is_read` means "the other person read it": "Seen" goes under my latest read message. Message read state and notifications are independent: nothing here touches notifications.
+- Labels: the buyer sees the seller's name (order → `seller_id` → discovery, else "Seller"); the seller sees "Buyer" (no buyer name exists; `delivery_full_name` is the recipient, not the buyer). The list gets order number/status from the buyer's/seller's first 100 orders, falling back to "Order #id". Sellers get plain-text order numbers (no seller order page exists).
+- Composer: React Hook Form + Zod (trimmed, 1–2000 code points); Enter sends, Shift+Enter newline; sync in-flight ref; the draft is kept on failure and there is no automatic retry. No optimistic messages.
+- The backend allows messages on rejected/cancelled/completed orders; the UI only shows a notice and keeps the composer enabled.
