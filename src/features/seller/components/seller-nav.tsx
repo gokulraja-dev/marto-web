@@ -5,13 +5,14 @@ import { cn } from '@/lib/cn'
 const items = [
   { to: '/seller', label: 'Dashboard', end: true },
   { to: '/seller/profile', label: 'Store profile', end: true },
+  { to: '/seller/categories', label: 'Categories', end: false },
   { to: '/account/messages', label: 'Messages', end: false },
 ]
 
 export function SellerNav({ className }: { className?: string }) {
   return (
     <nav aria-label="Seller" className={className}>
-      <ul className="flex items-center gap-1 sm:gap-2">
+      <ul className="flex items-center gap-0.5 sm:gap-2">
         {items.map((i) => (
           <li key={i.to}>
             <NavLink
@@ -19,7 +20,7 @@ export function SellerNav({ className }: { className?: string }) {
               end={i.end}
               className={({ isActive }) =>
                 cn(
-                  'block whitespace-nowrap rounded-sm px-3 py-2 text-sm font-medium transition-colors',
+                  'block whitespace-nowrap rounded-sm px-2 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',
                   isActive ? 'bg-sage text-forest' : 'text-ink-muted hover:text-forest',
                 )
               }
