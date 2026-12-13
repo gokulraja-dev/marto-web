@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RootLayout } from '@/app/layouts/root-layout'
+import { RoleAwareLayout } from '@/app/layouts/role-aware-layout'
+import { SellerLayout } from '@/app/layouts/seller-layout'
 import { NotFoundPage } from '@/app/not-found-page'
 import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/auth'
 import { AddressesPage } from '@/features/addresses'
@@ -7,9 +9,38 @@ import { CartPage } from '@/features/cart'
 import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
 import { MessagesPage } from '@/features/conversations'
 import { OrderDetailPage, OrdersPage } from '@/features/orders'
+import { SellerHomePage, SellerProfilePage } from '@/features/seller'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
 
 export const router = createBrowserRouter([
+  // Seller area: its own shell, seller-only. Not nested in the buyer RootLayout.
+  {
+    element: <RequireRole roles={['SELLER']} />,
+    children: [
+      {
+        path: 'seller',
+        element: <SellerLayout />,
+        children: [
+          { index: true, element: <SellerHomePage /> },
+          { path: 'profile', element: <SellerProfilePage /> },
+        ],
+      },
+    ],
+  },
+  // Conversations are shared by buyers and sellers, each inside their own shell. The guard sits
+  // inside the layout so anonymous users and admins are handled exactly as before.
+  {
+    element: <RoleAwareLayout />,
+    children: [
+      {
+        element: <RequireRole roles={['BUYER', 'SELLER']} />,
+        children: [
+          { path: 'account/messages', element: <MessagesPage /> },
+          { path: 'account/messages/:orderId', element: <MessagesPage /> },
+        ],
+      },
+    ],
+  },
   {
     element: <RootLayout />,
     children: [
@@ -29,14 +60,6 @@ export const router = createBrowserRouter([
           { path: 'cart', element: <CartPage /> },
           { path: 'checkout', element: <CheckoutPage /> },
           { path: 'orders/confirmation', element: <OrderConfirmationPage /> },
-        ],
-      },
-      // Conversations are shared by buyers and sellers; admins are turned away by the guard.
-      {
-        element: <RequireRole roles={['BUYER', 'SELLER']} />,
-        children: [
-          { path: 'account/messages', element: <MessagesPage /> },
-          { path: 'account/messages/:orderId', element: <MessagesPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
