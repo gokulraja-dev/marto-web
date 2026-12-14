@@ -31,7 +31,7 @@ export function MessagesPage() {
       >
         Messages
       </h1>
-      <div className="grid overflow-hidden border border-line bg-white lg:h-[calc(100dvh-13rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_1fr]">
+      <div className="grid overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:h-[calc(100dvh-13rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_1fr]">
         <aside
           aria-label="Conversation list"
           className={cn(

@@ -20,7 +20,7 @@ interface Props {
 export function CheckoutAddressSection({ query, selectedId, onSelect, disabled, error }: Props) {
   const { data: addresses, isPending, isError, refetch } = query
 
-  if (isPending) return <div aria-hidden className="h-40 animate-pulse bg-sage" />
+  if (isPending) return <div aria-hidden className="h-40 animate-pulse rounded-lg bg-sage" />
   if (isError) {
     return (
       <EmptyState title="Couldn’t load your addresses" alert>
@@ -58,11 +58,11 @@ export function CheckoutAddressSection({ query, selectedId, onSelect, disabled, 
             <label
               key={a.id}
               className={cn(
-                'block min-w-0 cursor-pointer border bg-white p-5 transition-colors',
+                'block min-w-0 cursor-pointer rounded-2xl border bg-white p-5 shadow-card transition duration-200',
                 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest',
                 selected
-                  ? 'border-forest ring-1 ring-forest'
-                  : 'border-line hover:border-forest/50',
+                  ? 'border-forest bg-sage/30 ring-1 ring-forest'
+                  : 'border-line hover:border-forest/40 hover:shadow-lift',
               )}
             >
               <input

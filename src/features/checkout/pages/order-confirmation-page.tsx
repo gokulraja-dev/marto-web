@@ -24,10 +24,7 @@ function readState(value: unknown): ConfirmationState | null {
 
 function OrderCard({ order, sellerName }: { order: Order; sellerName: string | undefined }) {
   return (
-    <article
-      aria-labelledby={`order-${order.id}`}
-      className="border border-line bg-white p-6 sm:p-8"
-    >
+    <article aria-labelledby={`order-${order.id}`} className="surface p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
@@ -157,10 +154,7 @@ export function OrderConfirmationPage() {
         </div>
       </div>
 
-      <section
-        aria-label="What happens next"
-        className="mt-8 max-w-3xl border border-line bg-sage/40 p-6"
-      >
+      <section aria-label="What happens next" className="mt-8 max-w-3xl surface-muted p-6">
         <h2 className="font-semibold text-forest">What happens next</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-charcoal">
           <li>

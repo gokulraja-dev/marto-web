@@ -22,7 +22,7 @@ export function SellerNav({ className }: { className?: string }) {
               end={i.end}
               className={({ isActive }) =>
                 cn(
-                  'block whitespace-nowrap rounded-sm px-2 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',
+                  'block whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',
                   isActive ? 'bg-sage text-forest' : 'text-ink-muted hover:text-forest',
                 )
               }

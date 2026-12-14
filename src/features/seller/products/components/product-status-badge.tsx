@@ -4,8 +4,10 @@ export function ProductStatusBadge({ active }: { active: boolean }) {
   return (
     <span
       className={cn(
-        'px-2 py-0.5 font-mono text-xs uppercase tracking-widest',
-        active ? 'bg-lime text-forest' : 'border border-line text-ink-muted',
+        'rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-widest',
+        active
+          ? 'bg-lime/70 text-forest ring-1 ring-lime-600/60'
+          : 'bg-white text-ink-muted ring-1 ring-line',
       )}
     >
       {active ? 'Active' : 'Inactive'}

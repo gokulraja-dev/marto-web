@@ -54,11 +54,7 @@ export function AddressCard({ address: a, editDisabled, onEdit, notify }: Props)
   }
 
   return (
-    <li
-      className="min-w-0 border border-line bg-white p-5 sm:p-6"
-      aria-busy={busy}
-      data-testid="address-card"
-    >
+    <li className="min-w-0 surface p-5 sm:p-6" aria-busy={busy} data-testid="address-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">
           {TYPE_LABEL[a.address_type]}

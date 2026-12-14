@@ -14,7 +14,7 @@ interface Props {
 /** The newest orders from `GET /orders/seller?page=1&limit=5`. No buyer identity is shown. */
 export function RecentOrders({ orders, isError, error, onRetry }: Props) {
   return (
-    <section aria-labelledby="recent-orders" className="border border-line bg-white p-5 sm:p-6">
+    <section aria-labelledby="recent-orders" className="surface p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="recent-orders" className="text-lg font-semibold text-forest">
           Recent orders
@@ -34,7 +34,7 @@ export function RecentOrders({ orders, isError, error, onRetry }: Props) {
       ) : orders === undefined ? (
         <div aria-hidden className="mt-4 space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 animate-pulse bg-sage" />
+            <div key={i} className="h-14 animate-pulse rounded-lg bg-sage" />
           ))}
         </div>
       ) : orders.length === 0 ? (

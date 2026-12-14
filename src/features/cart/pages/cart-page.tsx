@@ -57,10 +57,10 @@ function Skeleton() {
     <div aria-hidden className="mt-10 grid gap-10 lg:grid-cols-12">
       <div className="space-y-6 lg:col-span-8">
         {[0, 1].map((i) => (
-          <div key={i} className="h-32 animate-pulse bg-sage" />
+          <div key={i} className="h-32 animate-pulse rounded-lg bg-sage" />
         ))}
       </div>
-      <div className="h-72 animate-pulse bg-sage lg:col-span-4" />
+      <div className="h-72 animate-pulse rounded-lg bg-sage lg:col-span-4" />
     </div>
   )
 }
@@ -101,10 +101,14 @@ export function CartPage() {
         </div>
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="space-y-12 lg:col-span-8">
+          <div className="space-y-6 lg:col-span-8">
             {cart.seller_groups.map((group) => (
-              <section key={group.seller_id} aria-labelledby={`seller-${group.seller_id}`}>
-                <div className="flex items-baseline justify-between gap-4 border-b border-forest pb-3">
+              <section
+                key={group.seller_id}
+                aria-labelledby={`seller-${group.seller_id}`}
+                className="surface overflow-hidden"
+              >
+                <div className="flex items-baseline justify-between gap-4 border-b border-line bg-sage/40 px-5 py-4 sm:px-6">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
                       Sold by
@@ -123,7 +127,7 @@ export function CartPage() {
                     </span>
                   </p>
                 </div>
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line px-5 sm:px-6">
                   {group.items.map((item) => (
                     <CartItemRow key={`${item.id}-${item.quantity}`} item={item} />
                   ))}

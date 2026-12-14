@@ -35,7 +35,10 @@ export function ThreadHeader({ orderId, order }: Props) {
           {isBuyer ? (
             order ? (
               sellers.loading ? (
-                <span aria-hidden className="inline-block h-4 w-24 animate-pulse bg-sage" />
+                <span
+                  aria-hidden
+                  className="inline-block h-4 w-24 animate-pulse rounded-lg bg-sage"
+                />
               ) : (
                 sellers.nameFor(order.seller_id)
               )

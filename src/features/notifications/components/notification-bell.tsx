@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Bell, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { getErrorMessage, getErrorStatus } from '@/lib/errors'
+import { getErrorMessage } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth-store'
-import {
-  useMarkAllNotificationsRead,
-  useMarkNotificationRead,
-  useNotifications,
-} from '../api/use-notifications'
+import { useNotificationActions } from '../api/use-notification-actions'
+import { useNotifications } from '../api/use-notifications'
 import { notificationHref } from '../notification-types'
 import type { AppNotification } from '../types'
 import { NotificationItem } from './notification-item'
@@ -16,20 +13,15 @@ import { NotificationItem } from './notification-item'
 /** Compact bell + popover for the signed-in seller or buyer. Reads GET /notifications. */
 export function NotificationBell() {
   const role = useAuthStore((s) => s.user?.role)
-  const navigate = useNavigate()
   const location = useLocation()
   const query = useNotifications()
-  const markOne = useMarkNotificationRead()
-  const markAll = useMarkAllNotificationsRead()
   const [open, setOpen] = useState(false)
-  const [error, setError] = useState<string>()
-  const [notice, setNotice] = useState<string>()
-  const [markingId, setMarkingId] = useState<number>()
   const wrapper = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  // Synchronous guard: rapid clicks can fire before `isPending` re-renders.
-  const busy = useRef(false)
+  const actions = useNotificationActions(role === 'SELLER' ? 'SELLER' : 'BUYER', () =>
+    setOpen(false),
+  )
 
   // Close on navigation.
   const path = location.pathname
@@ -63,61 +55,6 @@ export function NotificationBell() {
     if (returnFocus) button.current?.focus()
   }
 
-  async function select(n: AppNotification) {
-    if (busy.current) return
-    const href = notificationHref(n, role as 'SELLER' | 'BUYER')
-    setError(undefined)
-    setNotice(undefined)
-    if (n.is_read) {
-      // Already read: no request, just follow the link.
-      if (href) {
-        setOpen(false)
-        navigate(href)
-      }
-      return
-    }
-    busy.current = true
-    setMarkingId(n.id)
-    try {
-      await markOne.mutateAsync(n.id)
-    } catch (e) {
-      // 404 = missing or already read elsewhere; the refetch shows the truth. Anything else:
-      // it was NOT marked read, so say so and don't navigate.
-      if (getErrorStatus(e) !== 404) {
-        setError(
-          `Couldn’t mark this notification as read. ${getErrorMessage(e, 'Please try again.')}`,
-        )
-        busy.current = false
-        setMarkingId(undefined)
-        return
-      }
-    }
-    busy.current = false
-    setMarkingId(undefined)
-    if (href) {
-      setOpen(false)
-      navigate(href)
-    } else {
-      // The pressed item just stopped being a button; keep keyboard focus in the panel.
-      panel.current?.focus()
-    }
-  }
-
-  async function readAll() {
-    if (busy.current) return
-    busy.current = true
-    setError(undefined)
-    setNotice(undefined)
-    try {
-      const res = await markAll.mutateAsync()
-      setNotice(res.message)
-    } catch (e) {
-      setError(`Couldn’t mark all as read. ${getErrorMessage(e, 'Please try again.')}`)
-    } finally {
-      busy.current = false
-    }
-  }
-
   const label = badge ? `Notifications, ${unread} unread` : 'Notifications'
 
   return (
@@ -144,13 +81,13 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-controls="notifications-panel"
         onClick={() => setOpen((o) => !o)}
-        className="relative grid size-10 place-items-center text-forest hover:bg-sage"
+        className="relative grid size-10 place-items-center rounded-full text-forest transition-colors hover:bg-sage"
       >
         <Bell aria-hidden className="size-5" />
         {badge && (
           <span
             aria-hidden
-            className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center bg-forest px-1 font-mono text-[10px] leading-4 text-lime"
+            className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-ivory"
           >
             {badge}
           </span>
@@ -164,7 +101,7 @@ export function NotificationBell() {
           role="dialog"
           aria-label="Notifications"
           tabIndex={-1}
-          className="fixed inset-x-3 top-[4.5rem] z-50 border border-line bg-ivory shadow-lg outline-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[26rem]"
+          className="fixed inset-x-3 top-[4.5rem] z-50 overflow-hidden rounded-2xl border border-line bg-white shadow-pop outline-none sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[26rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <h2 className="text-base font-semibold text-forest">
@@ -179,25 +116,28 @@ export function NotificationBell() {
               <Button
                 variant="outline"
                 size="sm"
-                disabled={markAll.isPending}
-                onClick={() => void readAll()}
+                disabled={actions.markingAll}
+                onClick={() => void actions.readAll()}
               >
-                {markAll.isPending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+                {actions.markingAll && <Loader2 aria-hidden className="size-4 animate-spin" />}
                 Mark all as read
               </Button>
             )}
           </div>
 
           <div role="status" aria-live="polite" className="empty:hidden">
-            {notice && (
+            {actions.notice && (
               <p className="border-b border-line bg-sage/40 px-4 py-2 text-sm text-forest">
-                {notice}
+                {actions.notice}
               </p>
             )}
           </div>
-          {error && (
-            <p role="alert" className="border-b border-danger px-4 py-2 text-sm text-danger">
-              {error}
+          {actions.error && (
+            <p
+              role="alert"
+              className="border-b border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger"
+            >
+              {actions.error}
             </p>
           )}
 
@@ -205,7 +145,7 @@ export function NotificationBell() {
             {query.isPending ? (
               <div aria-hidden className="space-y-px p-4">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-14 animate-pulse bg-sage" />
+                  <div key={i} className="h-14 animate-pulse rounded-lg bg-sage" />
                 ))}
               </div>
             ) : query.isError ? (
@@ -227,9 +167,9 @@ export function NotificationBell() {
                       key={n.id}
                       notification={n}
                       href={notificationHref(n, role)}
-                      pending={markingId === n.id}
-                      disabled={markingId !== undefined || markAll.isPending}
-                      onSelect={() => void select(n)}
+                      pending={actions.markingId === n.id}
+                      disabled={actions.pending}
+                      onSelect={() => void actions.select(n)}
                     />
                   ))}
                 </ul>
@@ -255,6 +195,14 @@ export function NotificationBell() {
               </>
             )}
           </div>
+          {role === 'BUYER' && (
+            <Link
+              to="/account/notifications"
+              className="block border-t border-line bg-sage/40 px-4 py-3 text-center text-sm font-medium text-forest hover:bg-sage"
+            >
+              View all notifications
+            </Link>
+          )}
         </div>
       )}
     </div>

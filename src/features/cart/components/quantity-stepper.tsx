@@ -33,7 +33,7 @@ export function QuantityStepper({
     <div className={cn('flex items-center gap-3', className)}>
       <div
         className={cn(
-          'flex border bg-white',
+          'flex overflow-hidden rounded-lg border bg-white shadow-xs',
           invalid ? 'border-danger' : 'border-line focus-within:border-forest',
         )}
       >

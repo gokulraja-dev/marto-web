@@ -22,7 +22,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       type="button"
       onClick={onRemove}
       aria-label={`Remove filter: ${label}`}
-      className="inline-flex items-center gap-1.5 bg-sage px-3 py-1.5 text-sm font-medium text-forest transition-colors hover:bg-lime"
+      className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3.5 py-1.5 text-sm font-medium text-forest transition-colors hover:bg-lime"
     >
       {label}
       <X aria-hidden className="size-3.5" />
@@ -92,7 +92,7 @@ export function ProductSection({ filters, isFiltered, onChange, onClear }: Props
             <button
               type="button"
               onClick={onClear}
-              className="ml-1 rounded-sm px-1 text-sm text-ink-muted underline underline-offset-4 hover:text-forest"
+              className="ml-1 rounded-md px-1 text-sm text-ink-muted underline underline-offset-4 hover:text-forest"
             >
               Clear all
             </button>
@@ -134,13 +134,13 @@ export function ProductSection({ filters, isFiltered, onChange, onClear }: Props
             </p>
           ) : isPending ? (
             <ul
-              className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6"
               aria-hidden
             >
               {Array.from({ length: 4 }, (_, i) => (
                 <li key={i}>
-                  <div className="aspect-[4/5] animate-pulse bg-sage" />
-                  <div className="mt-4 h-4 w-2/3 animate-pulse bg-sage" />
+                  <div className="aspect-square animate-pulse rounded-2xl bg-sage" />
+                  <div className="mt-4 h-4 w-2/3 animate-pulse rounded-lg bg-sage" />
                 </li>
               ))}
             </ul>
@@ -156,7 +156,7 @@ export function ProductSection({ filters, isFiltered, onChange, onClear }: Props
               </button>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6 lg:gap-x-6">
               {data.items.map((p, i) => (
                 <motion.li
                   key={p.id}

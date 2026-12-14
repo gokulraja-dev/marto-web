@@ -21,18 +21,18 @@ export function SellerLayout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line bg-ivory">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-ivory/85 backdrop-blur-md">
         <Container className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-4 lg:gap-10">
             <Logo />
             <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-muted sm:inline">
               Seller
             </span>
-            <SellerNav className="hidden lg:block" />
+            <SellerNav className="hidden xl:block" />
           </div>
           <div className="flex items-center gap-3 sm:gap-4">
             {firstname && (
-              <span className="hidden text-sm text-ink-muted lg:inline">{firstname}</span>
+              <span className="hidden text-sm text-ink-muted xl:inline">{firstname}</span>
             )}
             <NotificationBell />
             <Button
@@ -48,7 +48,7 @@ export function SellerLayout() {
           </div>
         </Container>
         {/* Small screens: the same links in a second row instead of a hamburger (only three). */}
-        <Container className="border-t border-line py-1 lg:hidden">
+        <Container className="border-t border-line py-1 xl:hidden">
           <SellerNav className="-mx-3 overflow-x-auto" />
         </Container>
       </header>

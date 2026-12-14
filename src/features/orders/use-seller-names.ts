@@ -10,10 +10,12 @@ export const SELLER_FALLBACK = 'Seller'
  */
 export function useSellerNames() {
   const { data, isPending } = useSellers()
-  const names = useMemo(() => new Map((data ?? []).map((s) => [s.id, s.business_name])), [data])
+  const sellers = useMemo(() => new Map((data ?? []).map((s) => [s.id, s])), [data])
   return {
     /** True until discovery answers; after that a missing seller gets the fallback. */
     loading: isPending,
-    nameFor: (sellerId: number) => names.get(sellerId) ?? SELLER_FALLBACK,
+    nameFor: (sellerId: number) => sellers.get(sellerId)?.business_name ?? SELLER_FALLBACK,
+    /** The public seller (name, slug, city) or undefined when discovery doesn't list them. */
+    sellerFor: (sellerId: number) => sellers.get(sellerId),
   }
 }

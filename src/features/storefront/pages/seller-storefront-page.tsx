@@ -29,15 +29,15 @@ function Skeleton() {
   return (
     <div aria-hidden className="space-y-10">
       <div className="flex gap-6">
-        <div className="size-28 animate-pulse bg-sage" />
+        <div className="size-28 animate-pulse rounded-lg bg-sage" />
         <div className="flex-1 space-y-3">
-          <div className="h-10 w-1/2 animate-pulse bg-sage" />
-          <div className="h-4 w-1/4 animate-pulse bg-sage" />
+          <div className="h-10 w-1/2 animate-pulse rounded-lg bg-sage" />
+          <div className="h-4 w-1/4 animate-pulse rounded-lg bg-sage" />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="aspect-[4/5] animate-pulse bg-sage" />
+          <div key={i} className="aspect-square animate-pulse rounded-2xl bg-sage" />
         ))}
       </div>
     </div>
@@ -77,13 +77,13 @@ export function SellerStorefrontPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-8 lg:grid-cols-12 lg:gap-16"
+              className="grid gap-8 rounded-[2rem] border border-line bg-white p-6 shadow-card sm:p-10 lg:grid-cols-12 lg:gap-16"
             >
               <div className="flex gap-5 sm:gap-8 lg:col-span-8">
                 <Photo
                   src={s.logo_url}
                   alt={`${s.business_name} logo`}
-                  className="size-24 shrink-0 sm:size-36"
+                  className="size-24 shrink-0 rounded-2xl border border-line shadow-card sm:size-36"
                   fallback={
                     <span className="text-4xl font-semibold text-forest/40">
                       {s.business_name.charAt(0).toUpperCase()}
@@ -111,14 +111,14 @@ export function SellerStorefrontPage() {
                     {s.description}
                   </p>
                 )}
-                <dl className="mt-6 flex gap-10 border-t border-line pt-5">
-                  <div>
+                <dl className="mt-6 flex gap-3 border-t border-line pt-5">
+                  <div className="surface-muted px-5 py-3">
                     <dt className="text-sm text-ink-muted">Products</dt>
                     <dd className="font-mono text-2xl font-medium text-forest">
                       {products.length}
                     </dd>
                   </div>
-                  <div>
+                  <div className="surface-muted px-5 py-3">
                     <dt className="text-sm text-ink-muted">Categories</dt>
                     <dd className="font-mono text-2xl font-medium text-forest">
                       {categories.length}
@@ -133,7 +133,7 @@ export function SellerStorefrontPage() {
                 {categories.map((c) => (
                   <li
                     key={c.id}
-                    className="bg-sage px-3 py-1.5 text-sm text-forest"
+                    className="rounded-full bg-sage px-3.5 py-1.5 text-sm text-forest"
                     title={c.description ?? undefined}
                   >
                     {c.name}
@@ -152,10 +152,10 @@ export function SellerStorefrontPage() {
                         <Photo
                           src={img.image_url}
                           alt={img.caption || `${s.business_name} photo ${i + 1}`}
-                          className="size-full"
+                          className="size-full rounded-2xl"
                         />
                         {img.caption && (
-                          <figcaption className="absolute inset-x-0 bottom-0 bg-forest/85 px-3 py-2 text-xs text-ivory">
+                          <figcaption className="absolute inset-x-2 bottom-2 rounded-xl bg-forest/85 px-3 py-2 text-xs text-ivory backdrop-blur-sm">
                             {img.caption}
                           </figcaption>
                         )}
@@ -178,7 +178,7 @@ export function SellerStorefrontPage() {
                     Check back soon — this seller hasn’t published any products.
                   </EmptyState>
                 ) : (
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+                  <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6 lg:gap-x-6">
                     {products.map((p) => (
                       <li key={p.id}>
                         <ProductCard product={toCardProduct(p)} />

@@ -33,7 +33,7 @@ export function SellerProfilePage() {
 
       <div className="mt-10">
         {isPending ? (
-          <div aria-hidden className="h-96 animate-pulse bg-sage" />
+          <div aria-hidden className="h-96 animate-pulse rounded-lg bg-sage" />
         ) : needsProfile ? (
           <SellerProfileForm onCreated={() => navigate('/seller', { replace: true })} />
         ) : isError ? (

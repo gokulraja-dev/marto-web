@@ -33,7 +33,10 @@ export function GettingStarted({ hasCategories, hasProducts }: Props) {
     },
   ]
   return (
-    <section aria-labelledby="getting-started" className="border border-forest bg-white p-5 sm:p-6">
+    <section
+      aria-labelledby="getting-started"
+      className="rounded-2xl border border-forest/40 bg-white p-5 shadow-card sm:p-6"
+    >
       <h2 id="getting-started" className="text-lg font-semibold text-forest">
         Get your store ready
       </h2>
@@ -44,7 +47,7 @@ export function GettingStarted({ hasCategories, hasProducts }: Props) {
               aria-hidden
               className={cn(
                 'mt-0.5 grid size-6 shrink-0 place-items-center font-mono text-xs',
-                s.done ? 'bg-forest text-lime' : 'border border-line text-ink-muted',
+                s.done ? 'bg-forest text-lime' : 'border border-line bg-white text-ink-muted',
               )}
             >
               {s.done ? <Check className="size-3.5" /> : i + 1}

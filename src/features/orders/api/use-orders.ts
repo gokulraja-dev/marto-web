@@ -37,6 +37,29 @@ export function useBuyerOrders(page: number, limit = ORDERS_PAGE_SIZE) {
   })
 }
 
+const ALL_ORDERS_PAGE = 100
+
+/**
+ * Every order of the buyer. GET /orders/buyer only pages (no status parameter), so the My orders
+ * page loads all pages (100 per request) once and filters by status on the client. That keeps
+ * the status counts exact and the filtered pages full.
+ */
+export function useAllBuyerOrders() {
+  const isBuyer = useIsBuyer()
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'all'],
+    queryFn: async () => {
+      const first = await fetchBuyerOrders(1, ALL_ORDERS_PAGE)
+      const orders = [...first.items]
+      for (let page = 2; page <= first.total_pages; page++) {
+        orders.push(...(await fetchBuyerOrders(page, ALL_ORDERS_PAGE)).items)
+      }
+      return { orders, total: first.total }
+    },
+    enabled: isBuyer,
+  })
+}
+
 /** One page of the seller's own orders (used to give conversations an order number/status). */
 export function useSellerOrders(page: number, limit = ORDERS_PAGE_SIZE) {
   const isSeller = useIsSeller()

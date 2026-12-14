@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { OrderStatusBadge, type Order } from '@/features/orders'
+import { buttonStyles } from '@/components/ui/button-styles'
+import { OrderItemsPreview, OrderStatusBadge, type Order } from '@/features/orders'
 import { formatDate } from '@/lib/date'
 import { formatPrice } from '@/lib/format'
 
@@ -11,14 +12,10 @@ interface Props {
 
 /** No buyer identity is shown: the order response has only the buyer's user id. */
 export function SellerOrderCard({ order, from }: Props) {
-  const count = order.items.length
   return (
     <li>
-      <article
-        aria-labelledby={`order-${order.id}`}
-        className="border border-line bg-white p-5 sm:p-6"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <article aria-labelledby={`order-${order.id}`} className="surface overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0">
             <h2
               id={`order-${order.id}`}
@@ -30,33 +27,33 @@ export function SellerOrderCard({ order, from }: Props) {
           </div>
           <OrderStatusBadge status={order.status} />
         </div>
-        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
-          <div>
-            <dt className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-              Items
-            </dt>
-            <dd className="mt-1 text-sm text-forest">
-              {count === 1 ? '1 item' : `${count} items`}
-            </dd>
+
+        <div className="grid gap-5 px-5 py-5 sm:px-6 md:grid-cols-12 md:items-center">
+          <div className="min-w-0 md:col-span-7">
+            <OrderItemsPreview items={order.items} />
           </div>
-          <div>
-            <dt className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-              Total
-            </dt>
-            <dd className="mt-1 font-mono text-sm font-medium text-forest">
-              {order.total_amount === null ? 'Price on request' : formatPrice(order.total_amount)}
-            </dd>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-sage/50 px-4 py-3 md:col-span-5">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
+                Total
+              </p>
+              <p className="mt-0.5 font-mono text-xl font-semibold text-forest">
+                {order.total_amount === null ? (
+                  <span className="text-base">Price on request</span>
+                ) : (
+                  formatPrice(order.total_amount)
+                )}
+              </p>
+            </div>
+            <Link
+              to={`/seller/orders/${order.id}`}
+              state={{ from }}
+              aria-label={`View details for order ${order.order_number}`}
+              className={buttonStyles({ variant: 'outline', size: 'sm' })}
+            >
+              View details
+            </Link>
           </div>
-        </dl>
-        <div className="mt-5 flex justify-end">
-          <Link
-            to={`/seller/orders/${order.id}`}
-            state={{ from }}
-            aria-label={`View details for order ${order.order_number}`}
-            className="text-sm font-medium text-forest underline underline-offset-4 hover:text-forest-700"
-          >
-            View details →
-          </Link>
         </div>
       </article>
     </li>

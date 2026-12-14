@@ -91,9 +91,8 @@ export function MessageComposer({ onSend }: Props) {
               }
             }}
             className={cn(
-              'max-h-40 min-h-12 w-full resize-none border bg-white px-4 py-3 text-base [field-sizing:content]',
-              'placeholder:text-ink-muted/60 focus:border-forest',
-              error ? 'border-danger' : 'border-line hover:border-forest/50',
+              'field max-h-40 min-h-12 w-full resize-none px-4 py-3 text-base [field-sizing:content]',
+              error && 'border-danger hover:border-danger focus:border-danger focus:ring-danger/10',
             )}
           />
           {count >= COUNTER_FROM && (

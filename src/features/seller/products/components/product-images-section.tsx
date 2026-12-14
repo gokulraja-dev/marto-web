@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Photo } from '@/components/ui/photo'
 import { getErrorMessage, getErrorStatus } from '@/lib/errors'
-import { IMAGE_ACCEPT, checkImageFiles } from '../../image-files'
+import { IMAGE_ACCEPT, MAX_IMAGE_MB, checkImageFiles } from '../../image-files'
 import { getUploadErrorMessage } from '../../upload-errors'
 import {
   useDeleteProductImage,
@@ -107,14 +107,14 @@ export function ProductImagesSection({ productId }: { productId: number }) {
   }
 
   return (
-    <section aria-labelledby="product-images" className="border border-line bg-white p-5 sm:p-8">
+    <section aria-labelledby="product-images" className="surface p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="product-images" className="text-xl font-semibold text-forest">
             Images
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Up to {MAX_PRODUCT_IMAGES} images · JPEG, PNG or WebP · 5 MB each
+            Up to {MAX_PRODUCT_IMAGES} images · JPEG, PNG or WebP · {MAX_IMAGE_MB} MB each
             {images && ` · ${count} of ${MAX_PRODUCT_IMAGES} used`}
           </p>
         </div>
@@ -156,7 +156,7 @@ export function ProductImagesSection({ productId }: { productId: number }) {
         </ul>
       )}
       {images && count > 0 && !hasPrimary && (
-        <p className="mt-5 border border-line bg-sage/40 px-4 py-3 text-sm text-forest">
+        <p className="mt-5 surface-muted px-4 py-3 text-sm text-forest">
           This product has no primary image. Choose one with “Make primary”; buyers see a
           placeholder until you do.
         </p>
@@ -164,9 +164,12 @@ export function ProductImagesSection({ productId }: { productId: number }) {
 
       <div className="mt-6">
         {isPending ? (
-          <div aria-hidden className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div
+            aria-hidden
+            className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+          >
             {[0, 1, 2].map((i) => (
-              <div key={i} className="aspect-square animate-pulse bg-sage" />
+              <div key={i} className="aspect-square animate-pulse rounded-lg bg-sage" />
             ))}
           </div>
         ) : isError ? (
@@ -181,7 +184,7 @@ export function ProductImagesSection({ productId }: { productId: number }) {
             The first image you add becomes the primary image.
           </EmptyState>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
             {images.map((img, i) => (
               <li key={img.id} className="min-w-0">
                 <div className="relative">

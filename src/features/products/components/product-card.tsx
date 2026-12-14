@@ -12,7 +12,7 @@ interface Props {
 }
 
 const linkLike =
-  'relative z-10 rounded-sm text-left transition-colors hover:text-forest hover:underline underline-offset-4'
+  'relative z-10 rounded-md text-left transition-colors hover:text-forest hover:underline underline-offset-4'
 
 /** The whole card opens the product page; category/seller buttons sit above that link. */
 export function ProductCard({ product: p, onCategoryClick, onSellerClick }: Props) {
@@ -20,37 +20,37 @@ export function ProductCard({ product: p, onCategoryClick, onSellerClick }: Prop
   const state: FromState = { from: location.pathname + location.search }
 
   return (
-    <article className="group relative flex flex-col">
-      <Photo src={p.primary_image} alt="" className="aspect-[4/5]" />
+    <article className="surface-interactive group relative flex h-full flex-col overflow-hidden">
+      <Photo src={p.primary_image} alt="" className="aspect-square rounded-none" />
 
-      <div className="mt-4 flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         {p.category_name &&
           (onCategoryClick && p.category_id !== undefined ? (
             <button
               type="button"
               onClick={() => onCategoryClick(p.category_id!)}
-              className={`${linkLike} self-start font-mono text-[11px] uppercase tracking-widest text-ink-muted`}
+              className={`${linkLike} self-start rounded-full bg-sage px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-forest`}
             >
               {p.category_name}
             </button>
           ) : (
-            <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
+            <p className="self-start rounded-full bg-sage px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-forest">
               {p.category_name}
             </p>
           ))}
 
-        <h3 className="mt-1.5 text-lg font-medium leading-snug text-forest">
+        <h3 className="mt-3 text-lg font-semibold leading-snug text-forest">
           <Link
             to={`/products/${p.id}`}
             state={state}
-            className="rounded-sm after:absolute after:inset-0 after:content-['']"
+            className="rounded-md after:absolute after:inset-0 after:rounded-2xl after:content-['']"
           >
             {p.name}
           </Link>
         </h3>
 
         {p.seller_name && (
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 pb-4 text-sm text-ink-muted">
             by{' '}
             {onSellerClick && p.seller_id !== undefined ? (
               <button
@@ -66,17 +66,17 @@ export function ProductCard({ product: p, onCategoryClick, onSellerClick }: Prop
           </p>
         )}
 
-        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+        <div className="mt-auto border-t border-line/80 pt-4">
           {p.price === null ? (
             <span className="text-sm font-medium text-forest">Price on request</span>
           ) : (
-            <span className="whitespace-nowrap font-mono text-base font-medium text-forest">
+            <span className="block whitespace-nowrap font-mono text-lg font-semibold text-forest">
               {formatPrice(p.price)}
-              {p.unit && <span className="text-xs text-ink-muted"> / {p.unit}</span>}
+              {p.unit && <span className="text-xs font-normal text-ink-muted"> / {p.unit}</span>}
             </span>
           )}
-          <span className="font-mono text-[11px] text-ink-muted">
-            Min {formatQuantity(p.minimum_order_quantity)}
+          <span className="mt-0.5 block font-mono text-[11px] text-ink-muted">
+            Min order {formatQuantity(p.minimum_order_quantity)}
             {p.unit ? ` ${p.unit}` : ''}
           </span>
         </div>

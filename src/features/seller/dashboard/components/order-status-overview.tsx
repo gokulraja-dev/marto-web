@@ -33,15 +33,15 @@ export function OrderStatusOverview({ counts }: { counts: StatusCount[] }) {
   const sum = shown.reduce((n, c) => n + (c.count ?? 0), 0)
 
   return (
-    <section aria-labelledby="status-overview" className="border border-line bg-white p-5 sm:p-6">
+    <section aria-labelledby="status-overview" className="surface p-5 sm:p-6">
       <h2 id="status-overview" className="text-lg font-semibold text-forest">
         Orders by status
       </h2>
 
       {loading ? (
         <div aria-hidden className="mt-5 space-y-3">
-          <div className="h-4 animate-pulse bg-sage" />
-          <div className="h-4 w-2/3 animate-pulse bg-sage" />
+          <div className="h-4 animate-pulse rounded-lg bg-sage" />
+          <div className="h-4 w-2/3 animate-pulse rounded-lg bg-sage" />
         </div>
       ) : (
         <>
@@ -82,7 +82,10 @@ export function OrderStatusOverview({ counts }: { counts: StatusCount[] }) {
             </>
           )}
           {failed.length > 0 && (
-            <div role="alert" className="mt-5 border border-danger px-4 py-3 text-sm text-danger">
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger"
+            >
               {sum > 0 ? 'The chart only includes the counts that loaded. ' : ''}
               Couldn’t load: {failed.map((c) => statusLabel(c.status)).join(', ')}.{' '}
               <button

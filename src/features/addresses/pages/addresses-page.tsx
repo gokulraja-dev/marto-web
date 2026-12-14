@@ -20,7 +20,7 @@ function Skeleton() {
   return (
     <div aria-hidden className="mt-10 grid gap-6 md:grid-cols-2">
       {[0, 1].map((i) => (
-        <div key={i} className="h-56 animate-pulse bg-sage" />
+        <div key={i} className="h-56 animate-pulse rounded-lg bg-sage" />
       ))}
     </div>
   )
@@ -76,13 +76,14 @@ export function AddressesPage() {
 
       <div role="status" aria-live="polite" className="mt-6 empty:hidden">
         {notice?.kind === 'success' && (
-          <p className="border border-line bg-sage/40 px-4 py-3 text-sm text-forest">
-            {notice.message}
-          </p>
+          <p className="surface-muted px-4 py-3 text-sm text-forest">{notice.message}</p>
         )}
       </div>
       {notice?.kind === 'error' && (
-        <p role="alert" className="mt-6 border border-danger px-4 py-3 text-sm text-danger">
+        <p
+          role="alert"
+          className="mt-6 rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger"
+        >
           {notice.message}
         </p>
       )}

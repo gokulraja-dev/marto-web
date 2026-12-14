@@ -9,7 +9,7 @@ import {
   useSellerImages,
   useUploadSellerImages,
 } from '../api/use-seller-profile'
-import { IMAGE_ACCEPT, MAX_GALLERY_IMAGES, checkImageFiles } from '../image-files'
+import { IMAGE_ACCEPT, MAX_GALLERY_IMAGES, MAX_IMAGE_MB, checkImageFiles } from '../image-files'
 import { getUploadErrorMessage } from '../upload-errors'
 
 export function GallerySection() {
@@ -67,14 +67,14 @@ export function GallerySection() {
   }
 
   return (
-    <section aria-labelledby="store-gallery" className="border border-line bg-white p-5 sm:p-8">
+    <section aria-labelledby="store-gallery" className="surface p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="store-gallery" className="text-xl font-semibold text-forest">
             Store gallery
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Up to {MAX_GALLERY_IMAGES} images · JPEG, PNG or WebP · 5 MB each
+            Up to {MAX_GALLERY_IMAGES} images · JPEG, PNG or WebP · {MAX_IMAGE_MB} MB each
             {images && ` · ${count} of ${MAX_GALLERY_IMAGES} used`}
           </p>
         </div>
@@ -117,9 +117,12 @@ export function GallerySection() {
 
       <div className="mt-6">
         {isPending ? (
-          <div aria-hidden className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div
+            aria-hidden
+            className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+          >
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="aspect-square animate-pulse bg-sage" />
+              <div key={i} className="aspect-square animate-pulse rounded-lg bg-sage" />
             ))}
           </div>
         ) : isError ? (
@@ -134,7 +137,7 @@ export function GallerySection() {
             Add photos of your business, products or premises.
           </EmptyState>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {images.map((img, i) => (
               <li key={img.id} className="min-w-0">
                 <Photo

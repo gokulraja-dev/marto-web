@@ -50,7 +50,7 @@ export function SellerProfileForm({ onCreated }: { onCreated: () => void }) {
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       noValidate
       aria-label="Store profile"
-      className="border border-line bg-white p-5 sm:p-8"
+      className="surface p-5 sm:p-8"
     >
       <SellerProfileFields register={register} errors={errors} disabled={create.isPending} />
 

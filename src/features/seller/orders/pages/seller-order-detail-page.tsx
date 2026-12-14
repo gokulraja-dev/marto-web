@@ -4,7 +4,7 @@ import { ArrowLeft, MessageSquare } from 'lucide-react'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
-import { OrderAddress, OrderStatusBadge, useOrder } from '@/features/orders'
+import { OrderAddress, OrderStatusBadge, useOrder, OrderProgress } from '@/features/orders'
 import { formatDateTime } from '@/lib/date'
 import { getErrorMessage, isNotFound } from '@/lib/errors'
 import { formatPrice, formatQuantity } from '@/lib/format'
@@ -70,8 +70,8 @@ export function SellerOrderDetailPage() {
         </div>
       ) : isPending ? (
         <div aria-hidden className="mt-10 grid gap-8 lg:grid-cols-12">
-          <div className="h-96 animate-pulse bg-sage lg:col-span-8" />
-          <div className="h-64 animate-pulse bg-sage lg:col-span-4" />
+          <div className="h-96 animate-pulse rounded-lg bg-sage lg:col-span-8" />
+          <div className="h-64 animate-pulse rounded-lg bg-sage lg:col-span-4" />
         </div>
       ) : isError ? (
         <div className="mt-8">
@@ -115,8 +115,8 @@ export function SellerOrderDetailPage() {
               <p
                 className={
                   notice.kind === 'error'
-                    ? 'border border-danger px-4 py-3 text-sm text-danger'
-                    : 'border border-line bg-sage/40 px-4 py-3 text-sm text-forest'
+                    ? 'rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger'
+                    : 'surface-muted px-4 py-3 text-sm text-forest'
                 }
               >
                 {notice.message}
@@ -124,12 +124,16 @@ export function SellerOrderDetailPage() {
             )}
           </div>
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-12">
+          <div className="surface mt-8 px-4 py-5 sm:px-8">
+            <OrderProgress status={order.status} />
+          </div>
+
+          <div className="mt-6 grid gap-10 lg:grid-cols-12">
             <section aria-labelledby="items-heading" className="min-w-0 lg:col-span-8">
               <h2 id="items-heading" className="text-lg font-semibold text-forest">
                 Ordered products
               </h2>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
+              <ul className="surface mt-3 divide-y divide-line px-5 sm:px-6">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex items-start justify-between gap-4 py-4">
                     <div className="min-w-0">
@@ -147,9 +151,9 @@ export function SellerOrderDetailPage() {
                   </li>
                 ))}
               </ul>
-              <div className="flex items-baseline justify-between pt-4">
+              <div className="mt-4 flex items-baseline justify-between rounded-xl bg-sage/50 px-5 py-4">
                 <span className="font-medium text-forest">Order total</span>
-                <span className="font-mono text-lg font-medium text-forest">
+                <span className="font-mono text-2xl font-semibold text-forest">
                   {order.total_amount === null ? (
                     <span className="text-base">Price on request</span>
                   ) : (
@@ -161,8 +165,8 @@ export function SellerOrderDetailPage() {
               <SellerOrderActions orderId={order.id} status={order.status} onNotice={setNotice} />
             </section>
 
-            <aside className="min-w-0 space-y-8 lg:col-span-4">
-              <section aria-label="Order information">
+            <aside className="min-w-0 space-y-4 lg:col-span-4">
+              <section aria-label="Order information" className="surface p-5">
                 <dl className="space-y-4">
                   <div>
                     <Label>Status</Label>
@@ -181,7 +185,7 @@ export function SellerOrderDetailPage() {
                 </dl>
               </section>
 
-              <section aria-labelledby="address-heading" className="border-t border-line pt-6">
+              <section aria-labelledby="address-heading" className="surface p-5">
                 <h2
                   id="address-heading"
                   className="font-mono text-[11px] uppercase tracking-widest text-ink-muted"
@@ -194,7 +198,7 @@ export function SellerOrderDetailPage() {
               </section>
 
               {order.notes && (
-                <section aria-labelledby="notes-heading" className="border-t border-line pt-6">
+                <section aria-labelledby="notes-heading" className="surface p-5">
                   <h2
                     id="notes-heading"
                     className="font-mono text-[11px] uppercase tracking-widest text-ink-muted"

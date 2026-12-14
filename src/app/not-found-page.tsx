@@ -11,7 +11,7 @@ export function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-8 inline-block rounded-sm font-medium text-forest underline underline-offset-4"
+        className="mt-8 inline-block rounded-md font-medium text-forest underline underline-offset-4"
       >
         Back to Discover
       </Link>

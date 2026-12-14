@@ -11,7 +11,7 @@ function Skeleton() {
   return (
     <div aria-hidden className="space-y-px">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-24 animate-pulse bg-sage/60" />
+        <div key={i} className="h-24 animate-pulse rounded-lg bg-sage/60" />
       ))}
     </div>
   )

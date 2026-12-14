@@ -19,7 +19,7 @@ export function Photo({ src, alt, fallback, className }: PhotoProps) {
   const showImage = url && failedUrl !== url
 
   return (
-    <div className={cn('relative overflow-hidden bg-sage', className)}>
+    <div className={cn('relative overflow-hidden rounded-xl bg-sage', className)}>
       {showImage ? (
         <img
           src={url}

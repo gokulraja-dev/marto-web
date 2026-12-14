@@ -2,13 +2,22 @@ import { createBrowserRouter } from 'react-router-dom'
 import { RootLayout } from '@/app/layouts/root-layout'
 import { RoleAwareLayout } from '@/app/layouts/role-aware-layout'
 import { SellerLayout } from '@/app/layouts/seller-layout'
+import { AdminLayout, type AdminRouteHandle } from '@/app/layouts/admin-layout'
 import { ErrorFallback } from '@/components/error-fallback'
 import { NotFoundPage } from '@/app/not-found-page'
 import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/auth'
+import {
+  AdminAccountPage,
+  AdminDomainDetailPage,
+  AdminDomainNewPage,
+  AdminDomainsPage,
+  AdminOverviewPage,
+} from '@/features/admin'
 import { AddressesPage } from '@/features/addresses'
 import { CartPage } from '@/features/cart'
 import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
 import { MessagesPage } from '@/features/conversations'
+import { NotificationsPage } from '@/features/notifications'
 import { OrderDetailPage, OrdersPage } from '@/features/orders'
 import {
   SellerCategoriesPage,
@@ -26,7 +35,36 @@ import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/st
 // errorElement; the ErrorBoundary in main.tsx covers everything outside the router.
 const errorElement = <ErrorFallback />
 
+const handle = (h: AdminRouteHandle) => h
+const domainsCrumb = [{ label: 'Domains', to: '/admin/domains' }]
+
 export const router = createBrowserRouter([
+  // Admin area: its own shell, admin-only.
+  {
+    element: <RequireRole roles={['ADMIN']} />,
+    errorElement,
+    children: [
+      {
+        path: 'admin',
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <AdminOverviewPage />, handle: handle({ title: 'Overview' }) },
+          { path: 'domains', element: <AdminDomainsPage />, handle: handle({ title: 'Domains' }) },
+          {
+            path: 'domains/new',
+            element: <AdminDomainNewPage />,
+            handle: handle({ title: 'New domain', crumbs: domainsCrumb }),
+          },
+          {
+            path: 'domains/:domainId',
+            element: <AdminDomainDetailPage />,
+            handle: handle({ title: 'Domain details', crumbs: domainsCrumb }),
+          },
+          { path: 'account', element: <AdminAccountPage />, handle: handle({ title: 'Account' }) },
+        ],
+      },
+    ],
+  },
   // Seller area: its own shell, seller-only. Not nested in the buyer RootLayout.
   {
     element: <RequireRole roles={['SELLER']} />,
@@ -78,6 +116,7 @@ export const router = createBrowserRouter([
         children: [
           { path: 'account', element: <AccountPage /> },
           { path: 'account/addresses', element: <AddressesPage /> },
+          { path: 'account/notifications', element: <NotificationsPage /> },
           { path: 'account/orders', element: <OrdersPage /> },
           { path: 'account/orders/:orderId', element: <OrderDetailPage /> },
           { path: 'cart', element: <CartPage /> },

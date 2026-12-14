@@ -129,10 +129,7 @@ export function ProductForm({
             Category
           </label>
           {blocked ? (
-            <p
-              role="alert"
-              className="mt-2 border border-line bg-sage/40 px-4 py-3 text-sm text-forest"
-            >
+            <p role="alert" className="mt-2 surface-muted px-4 py-3 text-sm text-forest">
               You need an active category first.{' '}
               <Link to="/seller/categories" className="font-medium underline">
                 Create or activate a category
@@ -143,7 +140,7 @@ export function ProductForm({
               id="product-category"
               aria-invalid={errors.category_id ? true : undefined}
               aria-describedby={errors.category_id ? 'product-category-error' : undefined}
-              className={`mt-2 h-12 w-full border bg-white px-3 text-base transition-colors focus:border-forest ${errors.category_id ? 'border-danger' : 'border-line hover:border-forest/50'}`}
+              className={`field mt-2 h-12 w-full px-3 text-base ${errors.category_id ? 'border-danger' : ''}`}
               {...register('category_id')}
             >
               <option value="">Choose a category…</option>
@@ -181,7 +178,7 @@ export function ProductForm({
           <textarea
             id="product-description"
             rows={4}
-            className="mt-2 w-full border border-line bg-white px-4 py-3 text-base transition-colors hover:border-forest/50 focus:border-forest"
+            className="mt-2 w-full field px-4 py-3 text-base"
             {...register('description')}
           />
         </div>

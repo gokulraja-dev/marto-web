@@ -31,10 +31,12 @@ export function MetricCard({
   note,
   emphasis,
 }: Props) {
-  const tone = emphasis ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-forest'
+  const tone = emphasis
+    ? 'border-forest bg-forest text-ivory shadow-lift'
+    : 'border-line bg-white text-forest shadow-card'
   const muted = emphasis ? 'text-ivory/75' : 'text-ink-muted'
   return (
-    <div className={cn('relative border p-5 sm:p-6', tone)}>
+    <div className={cn('relative rounded-2xl border p-5 sm:p-6', tone)}>
       <div className="flex items-center justify-between gap-3">
         <p className={cn('font-mono text-[11px] uppercase tracking-widest', muted)}>{label}</p>
         <Icon aria-hidden className={cn('size-5', emphasis ? 'text-lime' : 'text-forest/60')} />
@@ -52,7 +54,10 @@ export function MetricCard({
         ) : value === undefined ? (
           <div
             aria-hidden
-            className={cn('h-10 w-16 animate-pulse', emphasis ? 'bg-ivory/20' : 'bg-sage')}
+            className={cn(
+              'h-10 w-16 animate-pulse rounded-md',
+              emphasis ? 'bg-ivory/20' : 'bg-sage',
+            )}
           />
         ) : (
           <>

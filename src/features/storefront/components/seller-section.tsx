@@ -25,14 +25,14 @@ function SellerCard({
   return (
     <article
       className={cn(
-        'group flex h-full gap-5 border p-5 transition-colors',
-        selected ? 'border-forest bg-sage' : 'border-line bg-white',
+        'group flex h-full gap-5 rounded-2xl border p-5 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift',
+        selected ? 'border-forest bg-sage/70 ring-1 ring-forest' : 'border-line bg-white',
       )}
     >
       <Photo
         src={seller.logo_url}
         alt={`${seller.business_name} logo`}
-        className="size-20 shrink-0 sm:size-24"
+        className="size-20 shrink-0 rounded-xl sm:size-24"
         fallback={
           <span className="text-2xl font-semibold text-forest/40">
             {seller.business_name.charAt(0).toUpperCase()}
@@ -50,13 +50,13 @@ function SellerCard({
           <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{seller.description}</p>
         )}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4">
-          <span className="font-mono text-xs text-ink-muted">
+          <span className="rounded-full bg-sage px-2.5 py-1 font-mono text-[11px] text-forest">
             {seller.product_count} {seller.product_count === 1 ? 'product' : 'products'}
           </span>
           <Link
             to={`/sellers/${seller.slug}`}
             state={{ from: route.pathname + route.search }}
-            className="rounded-sm text-sm font-medium text-forest underline decoration-lime decoration-2 underline-offset-4 hover:bg-lime"
+            className="rounded-md text-sm font-medium text-forest underline decoration-lime decoration-2 underline-offset-4 hover:bg-lime"
           >
             Visit storefront
           </Link>
@@ -64,7 +64,7 @@ function SellerCard({
             type="button"
             aria-pressed={selected}
             onClick={onSelect}
-            className="rounded-sm text-sm text-ink-muted underline underline-offset-4 hover:text-forest"
+            className="rounded-md text-sm text-ink-muted underline underline-offset-4 hover:text-forest"
           >
             {selected ? 'Showing in results' : 'Filter results'}
           </button>
@@ -90,11 +90,11 @@ export function SellerSection({ selectedId, onSelect }: Props) {
             </button>
           </p>
         ) : isPending ? (
-          <div className="mt-10 h-36 max-w-xl animate-pulse bg-sage" aria-hidden />
+          <div className="mt-10 h-36 max-w-xl animate-pulse rounded-2xl bg-sage" aria-hidden />
         ) : data.length === 0 ? (
           <p className="mt-10 text-ink-muted">No sellers have joined yet.</p>
         ) : (
-          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5">
             {data.map((s) => (
               <li key={s.id}>
                 <SellerCard

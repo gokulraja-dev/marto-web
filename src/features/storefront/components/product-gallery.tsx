@@ -22,7 +22,7 @@ export function ProductGallery({ images, productName }: Props) {
         key={current?.id}
         src={current?.image_url}
         alt={current?.caption || productName}
-        className="aspect-[4/5] w-full"
+        className="aspect-square w-full rounded-2xl border border-line shadow-card"
       />
       {sorted.length > 1 && (
         <ul className="mt-3 grid grid-cols-5 gap-2 sm:gap-3" aria-label="Product images">
@@ -34,11 +34,13 @@ export function ProductGallery({ images, productName }: Props) {
                 aria-label={`Show image ${i + 1} of ${sorted.length}`}
                 aria-current={i === index}
                 className={cn(
-                  'block w-full border-2 transition-colors',
-                  i === index ? 'border-forest' : 'border-transparent hover:border-line',
+                  'block w-full overflow-hidden rounded-xl p-0.5 ring-2 transition',
+                  i === index
+                    ? 'ring-forest'
+                    : 'opacity-75 ring-transparent hover:opacity-100 hover:ring-line',
                 )}
               >
-                <Photo src={img.image_url} alt="" className="aspect-square w-full" />
+                <Photo src={img.image_url} alt="" className="aspect-square w-full rounded-[10px]" />
               </button>
             </li>
           ))}

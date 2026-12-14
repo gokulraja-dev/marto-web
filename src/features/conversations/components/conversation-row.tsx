@@ -28,7 +28,7 @@ export function ConversationRow({
         aria-current={active ? 'page' : undefined}
         className={cn(
           'block border-b border-line px-5 py-4 transition-colors',
-          active ? 'bg-sage' : 'hover:bg-sage/50',
+          active ? 'bg-sage/80' : 'hover:bg-sage/40',
         )}
       >
         <div className="flex items-start justify-between gap-3">
@@ -44,7 +44,7 @@ export function ConversationRow({
         </div>
         <p className="mt-1 [overflow-wrap:anywhere] text-sm text-charcoal">
           {participantLoading ? (
-            <span aria-hidden className="inline-block h-4 w-24 animate-pulse bg-sage" />
+            <span aria-hidden className="inline-block h-4 w-24 animate-pulse rounded-lg bg-sage" />
           ) : (
             participant
           )}

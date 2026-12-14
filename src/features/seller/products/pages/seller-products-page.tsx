@@ -68,16 +68,14 @@ export function SellerProductsPage() {
 
       <div role="status" aria-live="polite" className="mt-6 empty:hidden">
         {notice?.kind === 'success' && (
-          <p className="border border-line bg-sage/40 px-4 py-3 text-sm text-forest">
-            {notice.message}
-          </p>
+          <p className="surface-muted px-4 py-3 text-sm text-forest">{notice.message}</p>
         )}
       </div>
 
       {products.isPending ? (
         <div aria-hidden className="mt-10 grid gap-6 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-48 animate-pulse bg-sage" />
+            <div key={i} className="h-48 animate-pulse rounded-lg bg-sage" />
           ))}
         </div>
       ) : noProfile ? (
@@ -111,18 +109,21 @@ export function SellerProductsPage() {
       ) : (
         <>
           {notice?.kind === 'error' && (
-            <p role="alert" className="mt-6 border border-danger px-4 py-3 text-sm text-danger">
+            <p
+              role="alert"
+              className="mt-6 rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger"
+            >
               {notice.message}
             </p>
           )}
-          <div className="mt-8 flex flex-wrap items-end gap-4">
+          <div className="surface mt-8 flex flex-wrap items-end gap-4 p-4 sm:p-5">
             <label className="block text-sm font-medium text-forest">
               Search by name
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="mt-1 block w-full min-w-[14rem] border border-line bg-white px-3 py-2 text-sm font-normal text-charcoal"
+                className="mt-1 block w-full min-w-[14rem] field px-3 py-2 text-sm font-normal text-charcoal"
               />
             </label>
             <label className="block text-sm font-medium text-forest">
@@ -130,7 +131,7 @@ export function SellerProductsPage() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                className="mt-1 block border border-line bg-white px-3 py-2 text-sm font-normal text-charcoal"
+                className="mt-1 block field px-3 py-2 text-sm font-normal text-charcoal"
               >
                 <option value="all">All</option>
                 <option value="active">Active</option>

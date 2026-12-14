@@ -18,7 +18,7 @@ function focusLater(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus())
 }
 
-const section = 'border border-line bg-white p-5 sm:p-8'
+const section = 'surface p-5 sm:p-8'
 
 /** There is no GET /products/{id}: the product is read from the seller's product list. */
 export function SellerProductEditPage() {
@@ -69,7 +69,7 @@ export function SellerProductEditPage() {
 
   if (id === undefined) return shell(<EmptyState title="Product not found" />)
   if (products.isPending || categories.isPending) {
-    return shell(<div aria-hidden className="h-96 animate-pulse bg-sage" />)
+    return shell(<div aria-hidden className="h-96 animate-pulse rounded-lg bg-sage" />)
   }
   if (products.isError) {
     return shell(
@@ -121,9 +121,7 @@ export function SellerProductEditPage() {
       </h1>
       <div className="mt-10 grid max-w-3xl gap-8">
         <div role="status" aria-live="polite" className="empty:hidden">
-          {saved && (
-            <p className="border border-line bg-sage/40 px-4 py-3 text-sm text-forest">{saved}</p>
-          )}
+          {saved && <p className="surface-muted px-4 py-3 text-sm text-forest">{saved}</p>}
         </div>
 
         <section aria-labelledby="product-details" className={section}>
@@ -194,7 +192,7 @@ export function SellerProductEditPage() {
                 setDeleteError(undefined)
                 setConfirming(true)
               }}
-              className="mt-4 border border-danger px-4 py-2 text-sm font-medium text-danger"
+              className="mt-4 rounded-xl border border-danger/40 bg-danger/5 px-4 py-2 text-sm font-medium text-danger"
             >
               Delete product…
             </button>

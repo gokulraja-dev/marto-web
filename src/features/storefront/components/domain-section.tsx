@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/container'
 import { Photo } from '@/components/ui/photo'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { cn } from '@/lib/cn'
+import { DomainIcon } from '../domain-icon'
 import { useDomains } from '../api/discovery'
 import type { Domain } from '../types'
 
@@ -11,14 +12,42 @@ interface Props {
   onSelect: (domainId: number | undefined) => void
 }
 
+/** Tile artwork for a domain without a photo: a monogram watermark with an icon medallion. */
+function DomainBadge({ name, selected }: { name: string; selected: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'relative grid size-full place-items-center overflow-hidden',
+        selected ? 'bg-forest-700' : 'bg-gradient-to-br from-sage to-sage/40',
+      )}
+    >
+      <span
+        className={cn(
+          'absolute -bottom-6 -right-2 select-none text-[8rem] font-semibold leading-none',
+          selected ? 'text-ivory/[0.06]' : 'text-forest/[0.07]',
+        )}
+      >
+        {name.charAt(0).toUpperCase()}
+      </span>
+      <span
+        className={cn(
+          'relative grid size-14 place-items-center rounded-2xl shadow-card transition-transform duration-300 ease-out-soft group-hover:scale-105',
+          selected ? 'bg-lime text-forest' : 'bg-white text-forest',
+        )}
+      >
+        <DomainIcon name={name} className="size-7" />
+      </span>
+    </div>
+  )
+}
+
 function DomainTile({
   domain,
-  index,
   selected,
   onClick,
 }: {
   domain: Domain
-  index: number
   selected: boolean
   onClick: () => void
 }) {
@@ -28,21 +57,17 @@ function DomainTile({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        'group flex h-full flex-col border text-left transition-colors duration-200',
+        'group flex h-full flex-col overflow-hidden rounded-2xl border text-left shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift',
         selected
           ? 'border-forest bg-forest text-ivory'
-          : 'border-line bg-white hover:border-forest',
+          : 'border-line bg-white hover:border-forest/40',
       )}
     >
       <Photo
         src={domain.primary_image}
         alt={`${domain.name} domain`}
-        className="aspect-[4/3] w-full"
-        fallback={
-          <span className="font-mono text-5xl font-medium text-forest/25">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-        }
+        className="aspect-[4/3] w-full rounded-none"
+        fallback={<DomainBadge name={domain.name} selected={selected} />}
       />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-base font-semibold leading-snug">{domain.name}</h3>
@@ -76,10 +101,10 @@ export function DomainSection({ selectedId, onSelect }: Props) {
             </button>
           </p>
         ) : (
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+          <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
             {isPending
               ? Array.from({ length: 5 }, (_, i) => (
-                  <li key={i} className="h-60 animate-pulse bg-sage" aria-hidden />
+                  <li key={i} className="h-60 animate-pulse rounded-2xl bg-sage" aria-hidden />
                 ))
               : data.map((d, i) => (
                   <motion.li
@@ -91,7 +116,6 @@ export function DomainSection({ selectedId, onSelect }: Props) {
                   >
                     <DomainTile
                       domain={d}
-                      index={i}
                       selected={d.id === selectedId}
                       onClick={() => onSelect(d.id === selectedId ? undefined : d.id)}
                     />

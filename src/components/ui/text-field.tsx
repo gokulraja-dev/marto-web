@@ -29,9 +29,8 @@ export function TextField({ label, error, hint, type, className, id, ...props }:
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-12 w-full border bg-white px-4 text-base transition-colors placeholder:text-ink-muted/60',
-            'focus:border-forest',
-            error ? 'border-danger' : 'border-line hover:border-forest/50',
+            'field h-12 w-full px-4 text-base',
+            error && 'border-danger hover:border-danger focus:border-danger focus:ring-danger/10',
             isPassword && 'pr-12',
           )}
           {...props}

@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { AccountMenu } from '@/features/auth'
+import { AccountDrawerLinks, AccountMenu, HeaderQuickLinks } from '@/features/auth'
 import { CartLink } from '@/features/cart'
+import { NotificationBell } from '@/features/notifications'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 
@@ -23,12 +24,15 @@ export function RootLayout() {
         Skip to content
       </a>
       <SiteHeader
-        actions={
-          <div className="flex items-center gap-1 sm:gap-4">
+        quickLinks={<HeaderQuickLinks />}
+        utilities={
+          <>
+            <NotificationBell />
             <CartLink />
-            <AccountMenu />
-          </div>
+          </>
         }
+        account={<AccountMenu />}
+        drawer={<AccountDrawerLinks />}
       />
       <main id="main" className="flex-1">
         <Outlet />

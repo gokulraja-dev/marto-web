@@ -8,13 +8,13 @@ export function Logo({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       to="/"
       aria-label="Marto home"
       className={cn(
-        'flex items-center gap-2 rounded-sm',
+        'flex items-center gap-2.5 rounded-lg',
         light ? 'text-ivory focus-visible:outline-lime' : 'text-forest',
       )}
     >
       <span
         className={cn(
-          'grid size-8 place-items-center rounded-sm font-semibold',
+          'grid size-9 place-items-center rounded-[10px] font-semibold shadow-sm',
           light ? 'bg-lime text-forest' : 'bg-forest text-lime',
         )}
       >

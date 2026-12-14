@@ -7,7 +7,7 @@ export function BackLink() {
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-ink-muted transition-colors hover:text-forest"
+      className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-ink-muted transition-colors hover:text-forest"
     >
       <ArrowLeft aria-hidden className="size-4" />
       {label}

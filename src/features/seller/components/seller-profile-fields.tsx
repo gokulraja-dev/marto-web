@@ -36,7 +36,7 @@ export function SellerProfileFields({ register, errors, disabled, nameHint }: Pr
           rows={4}
           aria-invalid={errors.description ? true : undefined}
           aria-describedby={errors.description ? 'seller-description-error' : undefined}
-          className={`mt-2 w-full border bg-white px-4 py-3 text-base transition-colors focus:border-forest ${errors.description ? 'border-danger' : 'border-line hover:border-forest/50'}`}
+          className={`field mt-2 w-full px-4 py-3 text-base ${errors.description ? 'border-danger' : ''}`}
           {...register('description')}
         />
         {errors.description && (

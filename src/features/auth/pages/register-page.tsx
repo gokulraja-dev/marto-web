@@ -102,7 +102,7 @@ export function RegisterPage() {
             {ROLE_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer flex-col border border-line p-4 transition-colors has-[:checked]:border-forest has-[:checked]:bg-sage has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-forest"
+                className="flex cursor-pointer flex-col rounded-xl border border-line bg-white p-4 shadow-xs transition hover:border-forest/40 has-[:checked]:border-forest has-[:checked]:bg-sage has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-forest"
               >
                 <span className="flex items-center gap-3">
                   <input

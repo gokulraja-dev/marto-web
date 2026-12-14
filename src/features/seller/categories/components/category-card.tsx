@@ -75,7 +75,7 @@ export function CategoryCard({ category: c, domainName, editDisabled, onEdit, no
   }
 
   return (
-    <li className="min-w-0 border border-line bg-white p-5 sm:p-6" aria-busy={busy}>
+    <li className="min-w-0 surface p-5 sm:p-6" aria-busy={busy}>
       <div className="flex flex-wrap items-center gap-2">
         <CategoryStatusBadge active={c.is_active} />
         <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">
@@ -90,7 +90,10 @@ export function CategoryCard({ category: c, domainName, editDisabled, onEdit, no
       )}
 
       {error && (
-        <p role="alert" className="mt-4 border border-danger px-3 py-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-danger/40 bg-danger/5 px-3 py-2 text-sm text-danger"
+        >
           {error}
         </p>
       )}

@@ -111,7 +111,7 @@ export function SellerOrderActions({ orderId, status, onNotice }: Props) {
       <div
         role="group"
         aria-labelledby="order-action-title"
-        className="mt-8 border border-forest p-5"
+        className="mt-8 rounded-2xl border border-forest/40 bg-white p-5 shadow-card"
         onKeyDown={(e) => {
           if (e.key === 'Escape' && !pending) {
             setConfirming(null)

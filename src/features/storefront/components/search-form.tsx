@@ -22,7 +22,7 @@ export function SearchForm({ defaultValue = '', onSearch }: Props) {
     <form
       role="search"
       onSubmit={handleSubmit(({ search }) => onSearch(search))}
-      className="flex border border-forest bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest"
+      className="flex overflow-hidden rounded-xl border border-forest/30 bg-white p-1.5 shadow-card transition focus-within:border-forest focus-within:ring-4 focus-within:ring-forest/10"
     >
       <label htmlFor="hero-search" className="sr-only">
         Search products
@@ -33,10 +33,10 @@ export function SearchForm({ defaultValue = '', onSearch }: Props) {
         type="search"
         placeholder="Search rice, butter, spices…"
         autoComplete="off"
-        className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-ink-muted/70"
+        className="h-12 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-ink-muted/70"
         {...register('search')}
       />
-      <Button type="submit" size="lg" className="h-auto rounded-none px-5 sm:px-8">
+      <Button type="submit" size="lg" className="h-12 px-5 sm:px-8">
         Search
       </Button>
     </form>

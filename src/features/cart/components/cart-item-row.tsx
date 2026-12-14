@@ -79,7 +79,7 @@ export function CartItemRow({ item }: { item: CartItem }) {
           <h3 className="text-lg font-medium leading-snug text-forest">
             <Link
               to={`/products/${item.product_id}`}
-              className="rounded-sm hover:underline hover:underline-offset-4"
+              className="rounded-md hover:underline hover:underline-offset-4"
             >
               {item.product_name}
             </Link>
@@ -150,7 +150,7 @@ export function CartItemRow({ item }: { item: CartItem }) {
               remove.mutate(item.id, { onSettled: () => (saving.current = false) })
             }}
             aria-label={`Remove ${item.product_name} from cart`}
-            className="inline-flex items-center gap-1.5 rounded-sm text-sm text-ink-muted transition-colors hover:text-danger disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md text-sm text-ink-muted transition-colors hover:text-danger disabled:pointer-events-none disabled:opacity-50"
           >
             <Trash2 aria-hidden className="size-4" />
             Remove

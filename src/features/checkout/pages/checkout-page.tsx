@@ -27,8 +27,13 @@ const cartSignature = (cart: Cart) =>
 
 function SectionTitle({ n, children }: { n: number; children: string }) {
   return (
-    <h2 className="flex items-baseline gap-3 text-xl font-semibold text-forest">
-      <span className="font-mono text-sm text-ink-muted">0{n}</span>
+    <h2 className="flex items-center gap-3 text-xl font-semibold text-forest">
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-forest font-mono text-sm text-lime"
+      >
+        {n}
+      </span>
       {children}
     </h2>
   )
@@ -38,10 +43,10 @@ function Skeleton() {
   return (
     <div aria-hidden className="mt-10 grid gap-10 lg:grid-cols-12">
       <div className="space-y-6 lg:col-span-8">
-        <div className="h-40 animate-pulse bg-sage" />
-        <div className="h-56 animate-pulse bg-sage" />
+        <div className="h-40 animate-pulse rounded-lg bg-sage" />
+        <div className="h-56 animate-pulse rounded-lg bg-sage" />
       </div>
-      <div className="h-72 animate-pulse bg-sage lg:col-span-4" />
+      <div className="h-72 animate-pulse rounded-lg bg-sage lg:col-span-4" />
     </div>
   )
 }
@@ -201,7 +206,10 @@ export function CheckoutPage() {
       ) : (
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} noValidate className="mt-10">
           {error && (
-            <div role="alert" className="mb-8 border border-danger px-5 py-4">
+            <div
+              role="alert"
+              className="mb-8 rounded-xl border border-danger/40 bg-danger/5 px-5 py-4"
+            >
               <p className="text-sm text-danger">{error.message}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {error.kind === 'uncertain' && (
@@ -272,10 +280,7 @@ export function CheckoutPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <aside
-                aria-label="Order summary"
-                className="border border-line bg-white p-6 lg:sticky lg:top-24"
-              >
+              <aside aria-label="Order summary" className="surface p-6 lg:sticky lg:top-24">
                 <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
                   Summary
                 </p>

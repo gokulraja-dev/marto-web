@@ -18,7 +18,7 @@ interface Props {
 export function AuthLayout({ eyebrow, title, intro, children }: Props) {
   return (
     <Container className="py-10 sm:py-16">
-      <div className="grid overflow-hidden border border-line lg:grid-cols-12">
+      <div className="grid overflow-hidden rounded-3xl border border-line shadow-card lg:grid-cols-12">
         <aside className="hidden flex-col justify-between bg-forest p-10 text-ivory lg:col-span-5 lg:flex">
           <p className="font-mono text-xs uppercase tracking-widest text-lime">Marto</p>
           <div>

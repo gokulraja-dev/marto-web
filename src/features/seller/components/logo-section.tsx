@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Photo } from '@/components/ui/photo'
 import { getErrorMessage, getErrorStatus } from '@/lib/errors'
 import { useDeleteSellerLogo, useUploadSellerLogo } from '../api/use-seller-profile'
-import { IMAGE_ACCEPT, checkImageFiles } from '../image-files'
+import { IMAGE_ACCEPT, MAX_IMAGE_MB, checkImageFiles } from '../image-files'
 import type { SellerProfile } from '../types'
 import { getUploadErrorMessage } from '../upload-errors'
 
@@ -56,11 +56,11 @@ export function LogoSection({ profile }: { profile: SellerProfile }) {
   }
 
   return (
-    <section aria-labelledby="store-logo" className="border border-line bg-white p-5 sm:p-8">
+    <section aria-labelledby="store-logo" className="surface p-5 sm:p-8">
       <h2 id="store-logo" className="text-xl font-semibold text-forest">
         Store logo
       </h2>
-      <p className="mt-1 text-sm text-ink-muted">JPEG, PNG or WebP, up to 5 MB.</p>
+      <p className="mt-1 text-sm text-ink-muted">JPEG, PNG or WebP, up to {MAX_IMAGE_MB} MB.</p>
 
       <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
         <Photo

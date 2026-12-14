@@ -37,9 +37,9 @@ export function SellerHomePage() {
     return (
       <Container className="py-12 sm:py-16">
         <div aria-hidden className="space-y-4">
-          <div className="h-4 w-32 animate-pulse bg-sage" />
-          <div className="h-12 w-full max-w-xl animate-pulse bg-sage" />
-          <div className="mt-10 h-48 animate-pulse bg-sage" />
+          <div className="h-4 w-32 animate-pulse rounded-lg bg-sage" />
+          <div className="h-12 w-full max-w-xl animate-pulse rounded-lg bg-sage" />
+          <div className="mt-10 h-48 animate-pulse rounded-lg bg-sage" />
         </div>
       </Container>
     )

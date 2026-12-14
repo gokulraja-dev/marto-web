@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, MessageSquare } from 'lucide-react'
+import { ArrowLeft, ExternalLink, MessageSquare, Store } from 'lucide-react'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -9,9 +9,11 @@ import { getErrorMessage, isNotFound } from '@/lib/errors'
 import { formatPrice, formatQuantity } from '@/lib/format'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useOrder } from '../api/use-orders'
+import { OrderProgress } from '../components/order-progress'
 import { OrderActions, type ActionNotice } from '../components/order-actions'
 import { OrderAddress } from '../components/order-address'
 import { OrderStatusBadge } from '../components/order-status-badge'
+import { OrderThumb } from '../components/order-thumb'
 import { useSellerNames } from '../use-seller-names'
 
 /** The URL segment must be a positive integer; anything else can't be an order id. */
@@ -19,17 +21,20 @@ function readOrderId(value: string | undefined) {
   return value !== undefined && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : undefined
 }
 
-/** `state.from` is history state (untrusted): accept only a plain query string like `?page=2`. */
+/** `state.from` is history state (untrusted): accept only a plain list query like `?status=ACCEPTED&page=2`. */
 function readFrom(state: unknown) {
   const from = (state as { from?: unknown } | null)?.from
-  return typeof from === 'string' && /^\?page=[1-9]\d{0,5}$/.test(from) ? from : ''
+  return typeof from === 'string' &&
+    /^\?(?:status=[A-Z]{1,12})?&?(?:page=[1-9]\d{0,5})?$/.test(from)
+    ? from
+    : ''
 }
 
 function Skeleton() {
   return (
     <div aria-hidden className="mt-10 grid gap-8 lg:grid-cols-12">
-      <div className="h-96 animate-pulse bg-sage lg:col-span-8" />
-      <div className="h-64 animate-pulse bg-sage lg:col-span-4" />
+      <div className="h-96 animate-pulse rounded-lg bg-sage lg:col-span-8" />
+      <div className="h-64 animate-pulse rounded-lg bg-sage lg:col-span-4" />
     </div>
   )
 }
@@ -92,25 +97,44 @@ export function OrderDetailPage() {
         </div>
       ) : (
         <>
-          <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+          <section
+            aria-labelledby="order-title"
+            className="surface mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-5 p-5 sm:p-7"
+          >
             <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
                 Order request
               </p>
-              <h1 className="mt-3 [overflow-wrap:anywhere] font-mono text-3xl font-medium text-forest sm:text-4xl">
+              <h1
+                id="order-title"
+                className="mt-2 [overflow-wrap:anywhere] font-mono text-2xl font-semibold text-forest sm:text-3xl"
+              >
                 {order.order_number}
               </h1>
+              <p className="mt-2 text-sm text-ink-muted">
+                Placed {formatDateTime(order.created_at)}
+                <span aria-hidden> · </span>
+                {order.items.length === 1 ? '1 item' : `${order.items.length} items`}
+              </p>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <Link
-                to={`/account/messages/${order.id}`}
-                className={buttonStyles({ variant: 'outline', size: 'sm' })}
-              >
-                <MessageSquare aria-hidden className="size-4" /> Message seller
-              </Link>
+            <div className="flex flex-col items-start gap-3 sm:items-end">
               <OrderStatusBadge status={order.status} />
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <Link
+                  to={`/account/messages/${order.id}`}
+                  className={buttonStyles({ variant: 'outline', size: 'sm' })}
+                >
+                  <MessageSquare aria-hidden className="size-4" /> Message seller
+                </Link>
+                <OrderActions
+                  orderId={order.id}
+                  status={order.status}
+                  onNotice={setNotice}
+                  layout="inline"
+                />
+              </div>
             </div>
-          </div>
+          </section>
 
           <div
             ref={noticeRef}
@@ -123,8 +147,8 @@ export function OrderDetailPage() {
               <p
                 className={
                   notice.kind === 'error'
-                    ? 'border border-danger px-4 py-3 text-sm text-danger'
-                    : 'border border-line bg-sage/40 px-4 py-3 text-sm text-forest'
+                    ? 'rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger'
+                    : 'surface-muted px-4 py-3 text-sm text-forest'
                 }
               >
                 {notice.message}
@@ -132,15 +156,24 @@ export function OrderDetailPage() {
             )}
           </div>
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-12">
+          <div className="surface mt-8 px-4 py-5 sm:px-8">
+            <OrderProgress status={order.status} />
+          </div>
+
+          <div className="mt-6 grid gap-8 lg:grid-cols-12">
             <section aria-labelledby="items-heading" className="min-w-0 lg:col-span-8">
               <h2 id="items-heading" className="text-lg font-semibold text-forest">
                 Items
               </h2>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
+              <ul className="surface mt-3 divide-y divide-line px-5 sm:px-6">
                 {order.items.map((item) => (
-                  <li key={item.id} className="flex items-start justify-between gap-4 py-4">
-                    <div className="min-w-0">
+                  <li key={item.id} className="flex items-center gap-4 py-4">
+                    <OrderThumb
+                      productId={item.product_id}
+                      name={item.product_name}
+                      className="size-16"
+                    />
+                    <div className="min-w-0 flex-1">
                       <p className="[overflow-wrap:anywhere] font-medium text-forest">
                         {item.product_name}
                       </p>
@@ -155,9 +188,9 @@ export function OrderDetailPage() {
                   </li>
                 ))}
               </ul>
-              <div className="flex items-baseline justify-between pt-4">
+              <div className="mt-4 flex items-baseline justify-between rounded-xl bg-sage/50 px-5 py-4">
                 <span className="font-medium text-forest">Order total</span>
-                <span className="font-mono text-lg font-medium text-forest">
+                <span className="font-mono text-2xl font-semibold text-forest">
                   {order.total_amount === null ? (
                     <span className="text-base">Price on request</span>
                   ) : (
@@ -165,23 +198,61 @@ export function OrderDetailPage() {
                   )}
                 </span>
               </div>
-
-              <OrderActions orderId={order.id} status={order.status} onNotice={setNotice} />
             </section>
 
-            <aside className="min-w-0 space-y-8 lg:col-span-4">
-              <section aria-label="Order information">
-                <dl className="space-y-4">
-                  <div>
-                    <Label>Seller</Label>
-                    <dd className="mt-1 [overflow-wrap:anywhere] text-sm font-medium text-forest">
+            <aside className="min-w-0 space-y-4 lg:col-span-4">
+              <section aria-labelledby="seller-heading" className="surface p-5">
+                <h2
+                  id="seller-heading"
+                  className="font-mono text-[11px] uppercase tracking-widest text-ink-muted"
+                >
+                  Seller
+                </h2>
+                <div className="mt-3 flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="grid size-11 shrink-0 place-items-center rounded-xl bg-sage text-forest"
+                  >
+                    <Store className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="[overflow-wrap:anywhere] font-medium text-forest">
                       {sellers.loading ? (
-                        <span aria-hidden className="inline-block h-4 w-28 animate-pulse bg-sage" />
+                        <span
+                          aria-hidden
+                          className="inline-block h-4 w-28 animate-pulse rounded-lg bg-sage"
+                        />
                       ) : (
                         sellers.nameFor(order.seller_id)
                       )}
-                    </dd>
+                    </p>
+                    {sellers.sellerFor(order.seller_id)?.city && (
+                      <p className="text-sm text-ink-muted">
+                        {sellers.sellerFor(order.seller_id)?.city}
+                      </p>
+                    )}
                   </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    to={`/account/messages/${order.id}`}
+                    className={buttonStyles({ variant: 'primary', size: 'sm' })}
+                  >
+                    <MessageSquare aria-hidden className="size-4" /> Message
+                  </Link>
+                  {sellers.sellerFor(order.seller_id) && (
+                    <Link
+                      to={`/sellers/${sellers.sellerFor(order.seller_id)!.slug}`}
+                      className={buttonStyles({ variant: 'outline', size: 'sm' })}
+                    >
+                      <ExternalLink aria-hidden className="size-4" /> Storefront
+                    </Link>
+                  )}
+                </div>
+              </section>
+
+              <section aria-label="Order information" className="surface p-5">
+                <dl className="space-y-4">
                   <div>
                     <Label>Placed</Label>
                     <dd className="mt-1 text-sm text-forest">{formatDateTime(order.created_at)}</dd>
@@ -193,7 +264,7 @@ export function OrderDetailPage() {
                 </dl>
               </section>
 
-              <section aria-labelledby="address-heading" className="border-t border-line pt-6">
+              <section aria-labelledby="address-heading" className="surface p-5">
                 <h2
                   id="address-heading"
                   className="font-mono text-[11px] uppercase tracking-widest text-ink-muted"
@@ -206,7 +277,7 @@ export function OrderDetailPage() {
               </section>
 
               {order.notes && (
-                <section aria-labelledby="notes-heading" className="border-t border-line pt-6">
+                <section aria-labelledby="notes-heading" className="surface p-5">
                   <h2
                     id="notes-heading"
                     className="font-mono text-[11px] uppercase tracking-widest text-ink-muted"

@@ -25,7 +25,7 @@ export function NotificationItem({ notification: n, href, pending, disabled, onS
       <span
         aria-hidden
         className={cn(
-          'mt-0.5 grid size-8 shrink-0 place-items-center',
+          'mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl',
           n.is_read ? 'bg-sage/60 text-forest/60' : 'bg-forest text-lime',
         )}
       >
@@ -47,7 +47,7 @@ export function NotificationItem({ notification: n, href, pending, disabled, onS
           </span>
           {!n.is_read && (
             <span className="mt-1 flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-forest">
-              <span aria-hidden className="size-2 bg-lime ring-1 ring-forest" />
+              <span aria-hidden className="size-2 rounded-full bg-lime ring-1 ring-forest" />
               Unread
             </span>
           )}
@@ -55,9 +55,7 @@ export function NotificationItem({ notification: n, href, pending, disabled, onS
         <span className="mt-0.5 block [overflow-wrap:anywhere] text-sm text-ink-muted">
           {n.message}
         </span>
-        <span className="mt-1 block font-mono text-[11px] text-ink-muted">
-          {formatDateTime(n.created_at)}
-        </span>
+        <span className="mt-1 block text-xs text-ink-muted">{formatDateTime(n.created_at)}</span>
       </span>
     </>
   )

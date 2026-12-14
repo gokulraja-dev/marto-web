@@ -48,7 +48,7 @@ export function SellerOrdersPage() {
         {orders.isPending ? (
           <div aria-hidden className="space-y-4">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-40 animate-pulse bg-sage" />
+              <div key={i} className="h-40 animate-pulse rounded-lg bg-sage" />
             ))}
           </div>
         ) : orders.isError ? (

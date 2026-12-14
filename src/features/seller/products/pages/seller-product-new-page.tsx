@@ -22,7 +22,7 @@ export function SellerProductNewPage() {
       </p>
       <div className="mt-10 max-w-3xl">
         {categories.isPending ? (
-          <div aria-hidden className="h-96 animate-pulse bg-sage" />
+          <div aria-hidden className="h-96 animate-pulse rounded-lg bg-sage" />
         ) : categories.isError ? (
           <EmptyState title="Couldn’t load your categories" alert>
             {getErrorMessage(categories.error)}{' '}

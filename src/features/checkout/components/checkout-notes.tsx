@@ -22,9 +22,8 @@ export function CheckoutNotes({ length, error, className, ...props }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`}
         className={cn(
-          'mt-2 w-full border bg-white px-4 py-3 text-base transition-colors placeholder:text-ink-muted/60',
-          'focus:border-forest',
-          error ? 'border-danger' : 'border-line hover:border-forest/50',
+          'field mt-2 w-full px-4 py-3 text-base',
+          error && 'border-danger hover:border-danger focus:border-danger focus:ring-danger/10',
         )}
         {...props}
       />

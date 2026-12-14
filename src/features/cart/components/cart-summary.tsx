@@ -6,10 +6,7 @@ import type { Cart } from '../types'
 /** Order overview with the entry point to checkout. */
 export function CartSummary({ cart }: { cart: Cart }) {
   return (
-    <aside
-      aria-label="Cart summary"
-      className="border border-line bg-white p-6 lg:sticky lg:top-24"
-    >
+    <aside aria-label="Cart summary" className="surface p-6 lg:sticky lg:top-24">
       <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">Summary</p>
       <dl className="mt-5 divide-y divide-line">
         <div className="flex justify-between py-3 text-sm">

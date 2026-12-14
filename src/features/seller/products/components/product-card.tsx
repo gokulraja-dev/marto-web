@@ -52,12 +52,12 @@ export function ProductCard({ product: p, categoryName, notify }: Props) {
   }
 
   return (
-    <li className="min-w-0 border border-line bg-white p-4 sm:p-5" aria-busy={remove.isPending}>
+    <li className="min-w-0 surface p-4 sm:p-5" aria-busy={remove.isPending}>
       <div className="flex gap-4">
         <Photo
           src={primary?.image_url}
           alt={primary ? `${p.name} photo` : ''}
-          className="aspect-[4/5] w-24 shrink-0 border border-line sm:w-28"
+          className="aspect-square w-24 shrink-0 sm:w-28"
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -81,7 +81,10 @@ export function ProductCard({ product: p, categoryName, notify }: Props) {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 border border-danger px-3 py-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-danger/40 bg-danger/5 px-3 py-2 text-sm text-danger"
+        >
           {error}
         </p>
       )}
@@ -109,6 +112,7 @@ export function ProductCard({ product: p, categoryName, notify }: Props) {
             id={`delete-product-${p.id}`}
             variant="ghost"
             size="sm"
+            className="text-danger hover:bg-danger/10"
             aria-label={`Delete ${p.name}`}
             disabled={remove.isPending}
             onClick={() => {

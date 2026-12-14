@@ -39,7 +39,7 @@ export function ProductStatusSection({ product }: { product: Product }) {
   }
 
   return (
-    <section aria-labelledby="product-status" className="border border-line bg-white p-5 sm:p-8">
+    <section aria-labelledby="product-status" className="surface p-5 sm:p-8">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="product-status" className="text-xl font-semibold text-forest">
           Visibility

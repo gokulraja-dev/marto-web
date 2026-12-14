@@ -5,6 +5,7 @@ Frontend for **Marto**, a buyer–seller marketplace. Sellers list products; buy
 The backend is a separate FastAPI app. This repo only consumes it.
 
 ## Commands
+
 - `npm run dev` — Vite dev server
 - `npm run typecheck` — `tsc -b --noEmit` (must pass)
 - `npm run lint` — ESLint (must pass)
@@ -13,9 +14,11 @@ The backend is a separate FastAPI app. This repo only consumes it.
 - API contract: backend repo is `../marto-ecommerce/marto-api`; generate the spec with `app.openapi()`. Feature `types.ts` files mirror those schemas by hand — keep them in sync.
 
 ## Stack
+
 React 19, TypeScript (strict), Vite, Tailwind CSS v4 (CSS-first config), React Router, TanStack Query, Zustand, Axios, React Hook Form + Zod, Lucide React, Motion (`motion/react`). Fonts: Geist Variable / Geist Mono Variable via Fontsource.
 
 ## Folder structure
+
 ```
 src/
   app/            providers, router, layouts (root now; seller/admin layouts later)
@@ -34,6 +37,7 @@ src/
 ```
 
 ## Architectural rules
+
 1. **Never invent backend endpoints or response shapes.** Only call APIs the user has documented or that exist in the backend's OpenAPI spec. If unknown, ask. Types marked "provisional" must be reconciled with the real contract.
 2. **No fake functionality.** No mock data presented as real, no dead buttons that pretend to work. Placeholder UI must be clearly placeholder and only link to routes that exist.
 3. Features own their code. A feature may import from `components/`, `lib/`, `stores/`, `types/`. It may use another feature only through that feature's `index.ts` public API (e.g. storefront uses `ProductCard` from `@/features/products`) — **never its internal files**. Generic UI moves up to `components/` or `lib/`.
@@ -45,39 +49,43 @@ src/
 9. Keep abstractions minimal. No generic wrapper components until three real uses exist.
 
 ## Design system
+
 Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities they generate, never raw hex in components.
 
-| Token | Value | Use |
-|---|---|---|
-| `forest` | `#173D32` | primary: text on light, buttons, footer |
-| `lime` | `#D8F078` | accent: highlights, primary CTA on dark/ivory — sparingly |
-| `ivory` | `#F7F6F0` | page background |
-| `charcoal` | `#202522` | body text |
-| `sage` | `#E5EDE5` | secondary surfaces, hover states |
-| `ink-muted`, `line` | neutrals | secondary text, hairline borders |
+| Token               | Value     | Use                                                       |
+| ------------------- | --------- | --------------------------------------------------------- |
+| `forest`            | `#173D32` | primary: text on light, buttons, footer                   |
+| `lime`              | `#D8F078` | accent: highlights, primary CTA on dark/ivory — sparingly |
+| `ivory`             | `#F7F6F0` | page background                                           |
+| `charcoal`          | `#202522` | body text                                                 |
+| `sage`              | `#E5EDE5` | secondary surfaces, hover states                          |
+| `ink-muted`, `line` | neutrals  | secondary text, hairline borders                          |
 
 - Typography: `font-sans` (Geist) default; `font-mono` for IDs, prices tables, order numbers, labels. Use `text-display` for hero headlines.
-- Editorial feel: strong type hierarchy, generous whitespace, hairline borders over shadows, restrained radii (`rounded-sm`/`rounded-md`; avoid rounding everything).
+- Polished marketplace feel: strong type hierarchy, generous whitespace, soft forest-tinted shadows (`shadow-card`/`shadow-lift`/`shadow-pop`) with 1px `line` borders. Radius scale: controls `rounded-lg` (8-12px), cards `rounded-2xl` (via the `surface`, `surface-interactive`, `surface-muted` utilities), hero panels up to `rounded-[2rem]`, badges `rounded-full`. Form controls use the `field` utility. Never hand-roll card/input chrome; use these utilities (defined in `styles/index.css`).
 - Product imagery is the hero: consistent aspect ratios (e.g. 4:5), `object-cover`, reserve space to prevent layout shift, always meaningful `alt`.
 - Motion: subtle (fade/translate, hover transitions ≤ 200–600 ms). Respect `prefers-reduced-motion` (global rule exists).
-- Avoid: heavy gradients, glassmorphism, shadow-laden card grids, dashboard-template look.
+- Avoid: heavy gradients, glassmorphism beyond the translucent sticky headers, stacked heavy shadows, excess animation.
 - Accessibility: semantic elements, visible focus (global `:focus-visible`), labelled icon buttons, 4.5:1 contrast (note: lime text on ivory fails — put forest on lime, never lime on ivory), keyboard-operable menus.
 - Responsive: mobile-first; verify mobile, tablet, desktop.
 
 ## Conventions
+
 - TypeScript strict; no `any`. Prefer `type`/`interface` colocated with the feature.
 - Prettier: no semicolons, single quotes, 100 cols.
 - Keep components small and readable; prefer composition over configuration props.
 
 ## Data & UX conventions
+
 - Prices are bare numbers from the API; `formatPrice` assumes INR until the backend provides a currency. `price: null` renders "Price on request".
 - Images are optional in the API. Always render through `components/ui/photo.tsx` so missing/broken images show a designed fallback instead of a gap.
 - Storefront homepage filters live in URL params (`search`, `domain`, `category`, `seller`).
-- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/account/addresses`, `/account/orders`, `/account/orders/:orderId`, `/account/messages[/:orderId]` (buyer + seller), `/cart`, `/checkout`, `/orders/confirmation`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
+- Routes: `/`, `/products/:productId`, `/sellers/:slug`, `/login`, `/register`, and buyer-only `/account`, `/account/addresses`, `/account/notifications`, `/account/orders`, `/account/orders/:orderId`, `/account/messages[/:orderId]` (buyer + seller), `/cart`, `/checkout`, `/orders/confirmation`. Links to detail pages pass `state: { from: pathname + search }` (see `lib/use-back-link.ts`) so `BackLink` returns to the filtered list.
 - The seller storefront schema (`GET /storefront/{slug}`) has no seller id and its products lack category/seller fields; map them to `ProductSummary` for `ProductCard`. A product's seller slug is not in the product response — resolve it from `useSellers()` by `seller_id`.
 - Treat 404 as "not found" (`isNotFound`), anything else as a retryable error.
 
 ## Authentication (features/auth)
+
 - Contract: `POST /user` (role always `BUYER`), `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`. Login returns only `{access_token}`; the role comes from `/auth/me`.
 - **Access token lives in memory only** (`stores/auth-store.ts`). Never put it in localStorage/sessionStorage. The refresh token is an HttpOnly cookie the frontend can't read.
 - `installSessionInterceptors()` (called in `main.tsx`) adds the Bearer header and refreshes on 401: one shared in-flight refresh, each request retried at most once, never for `/auth/login|refresh|logout`, never on 403. A failed refresh ends the session.
@@ -86,6 +94,7 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Logout: `endSession({ byUser: true })` clears the store and the query cache. No server-side revocation exists.
 
 ## Cart (features/cart)
+
 - Contract: `GET /cart`, `POST /cart/items` (ADDS to the existing line's quantity), `PATCH /cart/items/{id}` (sets the exact quantity), `DELETE /cart/items/{id}`, `DELETE /cart`. All BUYER-only; there is no guest cart.
 - Server state lives under the query key `['cart']`; every cart mutation invalidates it (also on error). `useCart()` only fetches for a signed-in BUYER.
 - Add to cart exists only on the product page (`AddToCart`); no quick-add on product cards. Quantity starts at the product's minimum order quantity; decimals are allowed.
@@ -138,3 +147,15 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 - Labels: the buyer sees the seller's name (order → `seller_id` → discovery, else "Seller"); the seller sees "Buyer" (no buyer name exists; `delivery_full_name` is the recipient, not the buyer). The list gets order number/status from the buyer's/seller's first 100 orders, falling back to "Order #id". Sellers get plain-text order numbers (no seller order page exists).
 - Composer: React Hook Form + Zod (trimmed, 1–2000 code points); Enter sends, Shift+Enter newline; sync in-flight ref; the draft is kept on failure and there is no automatic retry. No optimistic messages.
 - The backend allows messages on rejected/cancelled/completed orders; the UI only shows a notice and keeps the composer enabled.
+
+## Admin portal (`/admin`)
+
+- Guarded by `RequireRole roles={['ADMIN']}`; shell is `app/layouts/admin-layout.tsx` (dark sidebar, breadcrumb header driven by route `handle: { title, crumbs }`). `homePathFor('ADMIN')` is `/admin`.
+- Only admin-authorised backend endpoints are used: `/domains` (list, get, create, PATCH incl. `is_active`, images upload/list/delete/set-primary) plus the public `/discovery/products` and `/discovery/sellers` for marketplace totals. There is no user/seller/order admin API, no domain delete, and no admin profile endpoint; do not add pages for them without backend support.
+- Image upload helpers shared with the seller feature live in `lib/image-upload.ts`.
+
+## Buyer header and orders (notes)
+
+- `SiteHeader` takes slots (`quickLinks`, `utilities`, `account`, `drawer`); `RootLayout` fills them with auth/cart/notification components. Bell and cart stay visible on phones; everything else moves into the hamburger drawer.
+- Notification behaviour is shared via `features/notifications/api/use-notification-actions.ts` (bell popover and `/account/notifications`).
+- `GET /orders/buyer` has no status parameter, so My orders loads all pages once (`useAllBuyerOrders`, key `['orders','all']`) and filters/pages on the client; `?status=` and `?page=` live in the URL. Order thumbnails come from the public product endpoint (`useDiscoveryProduct`) and fall back to a monogram.

@@ -14,6 +14,8 @@ interface Props {
   orderId: number
   status: OrderStatus
   onNotice: (notice: ActionNotice) => void
+  /** `inline` (order cards): buttons only, no top margin, confirmation spans the full row. */
+  layout?: 'page' | 'inline'
 }
 
 const CANCELLABLE: OrderStatus[] = ['REQUESTED', 'ACCEPTED']
@@ -22,7 +24,8 @@ const CANCELLABLE: OrderStatus[] = ['REQUESTED', 'ACCEPTED']
  * Buyer actions. Which one shows depends only on the status the backend reported; the backend
  * still decides (400/404/409/503 are surfaced). Nothing is changed optimistically.
  */
-export function OrderActions({ orderId, status, onNotice }: Props) {
+export function OrderActions({ orderId, status, onNotice, layout = 'page' }: Props) {
+  const inline = layout === 'inline'
   const [confirming, setConfirming] = useState<OrderAction | null>(null)
   // Synchronous guard: two quick clicks can both fire before `isPending` re-renders.
   const inFlight = useRef(false)
@@ -59,7 +62,7 @@ export function OrderActions({ orderId, status, onNotice }: Props) {
       <div
         role="group"
         aria-labelledby="order-action-title"
-        className="mt-8 border border-forest p-5"
+        className={`${inline ? 'w-full' : 'mt-8'} rounded-2xl border border-forest/40 bg-white p-4 shadow-card sm:p-5`}
       >
         <p id="order-action-title" className="font-medium text-forest">
           {isCancel ? 'Cancel this order?' : 'Confirm you received this order?'}
@@ -91,14 +94,22 @@ export function OrderActions({ orderId, status, onNotice }: Props) {
   }
 
   return (
-    <div className="mt-8 flex flex-wrap gap-3">
+    <div className={`${inline ? '' : 'mt-8 '}flex flex-wrap gap-2 sm:gap-3`}>
       {canConfirm && (
-        <Button variant="accent" onClick={() => setConfirming('confirm')}>
+        <Button
+          variant="accent"
+          size={inline ? 'sm' : 'md'}
+          onClick={() => setConfirming('confirm')}
+        >
           Confirm receipt
         </Button>
       )}
       {canCancel && (
-        <Button variant="outline" onClick={() => setConfirming('cancel')}>
+        <Button
+          variant="outline"
+          size={inline ? 'sm' : 'md'}
+          onClick={() => setConfirming('cancel')}
+        >
           Cancel order
         </Button>
       )}

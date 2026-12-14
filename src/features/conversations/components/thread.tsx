@@ -15,9 +15,9 @@ const CLOSED = new Set(['REJECTED', 'CANCELLED', 'COMPLETED'])
 function ThreadSkeleton() {
   return (
     <div aria-hidden className="flex-1 space-y-4 px-6 py-6">
-      <div className="h-12 w-2/3 animate-pulse bg-sage" />
-      <div className="ml-auto h-12 w-1/2 animate-pulse bg-sage" />
-      <div className="h-12 w-3/5 animate-pulse bg-sage" />
+      <div className="h-12 w-2/3 animate-pulse rounded-lg bg-sage" />
+      <div className="ml-auto h-12 w-1/2 animate-pulse rounded-lg bg-sage" />
+      <div className="h-12 w-3/5 animate-pulse rounded-lg bg-sage" />
     </div>
   )
 }

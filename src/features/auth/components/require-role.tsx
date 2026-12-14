@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useAuthStore } from '@/stores/auth-store'
 import type { Role } from '@/types/role'
+import { homePathFor } from '../home-path'
 import { SessionLoading } from './session-loading'
 
 /**
@@ -28,8 +29,11 @@ export function RequireRole({ roles }: { roles: Role[] }) {
       <Container className="py-24">
         <EmptyState title="You don’t have access to this page">
           This area is for {roles.map((r) => r.toLowerCase()).join(' / ')} accounts.{' '}
-          <Link to="/" className="font-medium text-forest underline underline-offset-4">
-            Back to Discover
+          <Link
+            to={homePathFor(user.role)}
+            className="font-medium text-forest underline underline-offset-4"
+          >
+            {user.role === 'BUYER' ? 'Back to Discover' : 'Back to your workspace'}
           </Link>
         </EmptyState>
       </Container>

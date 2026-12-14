@@ -19,7 +19,7 @@ export function DomainSelect({ domains, error, id, ...props }: Props) {
         id={selectId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${selectId}-error` : undefined}
-        className={`mt-2 h-12 w-full border bg-white px-3 text-base transition-colors focus:border-forest ${error ? 'border-danger' : 'border-line hover:border-forest/50'}`}
+        className={`field mt-2 h-12 w-full px-3 text-base ${error ? 'border-danger' : ''}`}
         {...props}
       >
         <option value="">Choose a domain…</option>

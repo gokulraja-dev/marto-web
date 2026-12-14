@@ -80,7 +80,7 @@ export function AddressForm({ address, onDone, onCancel, onStale }: Props) {
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       noValidate
       aria-label={isEdit ? 'Edit address' : 'Add address'}
-      className="border border-line bg-white p-5 sm:p-6"
+      className="surface p-5 sm:p-6"
     >
       <h2 className="text-lg font-semibold text-forest">
         {isEdit ? 'Edit address' : 'Add address'}

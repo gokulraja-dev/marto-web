@@ -16,7 +16,7 @@ export function BusinessInfoSection({ profile }: { profile: SellerProfile }) {
   }
 
   return (
-    <section aria-labelledby="business-info" className="border border-line bg-white p-5 sm:p-8">
+    <section aria-labelledby="business-info" className="surface p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="business-info" className="text-xl font-semibold text-forest">
           Business information
@@ -37,11 +37,7 @@ export function BusinessInfoSection({ profile }: { profile: SellerProfile }) {
       </div>
 
       <div role="status" aria-live="polite" className="empty:hidden">
-        {notice && (
-          <p className="mt-4 border border-line bg-sage/40 px-4 py-3 text-sm text-forest">
-            {notice}
-          </p>
-        )}
+        {notice && <p className="mt-4 surface-muted px-4 py-3 text-sm text-forest">{notice}</p>}
       </div>
 
       <div className="mt-6">

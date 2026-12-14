@@ -139,7 +139,8 @@ export function AddToCart({ product }: { product: AddToCartProduct }) {
   const user = useAuthStore((s) => s.user)
   const location = useLocation()
 
-  if (status === 'initializing') return <div aria-hidden className="h-32 animate-pulse bg-sage" />
+  if (status === 'initializing')
+    return <div aria-hidden className="h-32 animate-pulse rounded-lg bg-sage" />
 
   if (status === 'anonymous' || !user) {
     return (
@@ -163,7 +164,7 @@ export function AddToCart({ product }: { product: AddToCartProduct }) {
 
   if (user.role !== 'BUYER') {
     return (
-      <p className="border border-dashed border-line p-4 text-sm text-ink-muted">
+      <p className="rounded-xl border border-dashed border-forest/25 bg-sage/30 p-4 text-sm text-ink-muted">
         Carts are for buyer accounts. You’re signed in as a {user.role.toLowerCase()}.
       </p>
     )

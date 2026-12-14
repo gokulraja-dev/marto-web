@@ -20,7 +20,7 @@ export function QuickActions() {
           <li key={to}>
             <Link
               to={to}
-              className="flex items-center gap-3 border border-line bg-white px-4 py-3 text-sm font-medium text-forest transition-colors hover:bg-sage"
+              className="surface-interactive flex items-center gap-3 !rounded-xl px-4 py-3 text-sm font-medium text-forest"
             >
               <Icon aria-hidden className="size-4 shrink-0 text-forest/60" /> {label}
             </Link>

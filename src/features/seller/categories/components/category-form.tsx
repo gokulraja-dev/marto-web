@@ -106,7 +106,7 @@ export function CategoryForm({
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       noValidate
       aria-label={isEdit ? 'Edit category' : 'Create category'}
-      className="border border-line bg-white p-5 sm:p-6"
+      className="surface p-5 sm:p-6"
     >
       <h2 className="text-lg font-semibold text-forest">
         {isEdit ? 'Edit category' : 'Create category'}
@@ -119,7 +119,7 @@ export function CategoryForm({
             <p className="mt-1 text-sm text-ink-muted">A category’s domain can’t be changed.</p>
           </div>
         ) : noDomains ? (
-          <p role="alert" className="border border-line bg-sage/40 px-4 py-3 text-sm text-forest">
+          <p role="alert" className="surface-muted px-4 py-3 text-sm text-forest">
             No domains are available right now, so a category can’t be created. Domains are managed
             by Marto; please try again later.
           </p>
@@ -143,7 +143,7 @@ export function CategoryForm({
           <textarea
             id="category-description"
             rows={3}
-            className="mt-2 w-full border border-line bg-white px-4 py-3 text-base transition-colors hover:border-forest/50 focus:border-forest"
+            className="mt-2 w-full field px-4 py-3 text-base"
             {...register('description')}
           />
         </div>
