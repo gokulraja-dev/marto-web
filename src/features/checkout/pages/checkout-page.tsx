@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2, MapPin, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
+import { ErrorState } from '@/components/ui/error-state'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAddresses } from '@/features/addresses'
 import { useCart } from '@/features/cart'
 import { getErrorMessage } from '@/lib/errors'
@@ -17,6 +19,7 @@ import { pickAddressId } from '../address-selection'
 import { CheckoutAddressSection } from '../components/checkout-address-section'
 import { CheckoutNotes } from '../components/checkout-notes'
 import { CheckoutOrderReview } from '../components/checkout-order-review'
+import { CheckoutSteps } from '../components/checkout-steps'
 import { describeCheckoutError, STALE_CART_ERROR, type CheckoutError } from '../errors'
 import { charCount, checkoutFormSchema, toNotes, type CheckoutFormValues } from '../schemas'
 import type { ConfirmationState } from '../types'
@@ -25,33 +28,22 @@ import type { Cart } from '@/features/cart'
 const cartSignature = (cart: Cart) =>
   cart.items.map((i) => `${i.id}:${i.quantity}:${i.unit_price}`).join('|')
 
-function SectionTitle({ n, children }: { n: number; children: string }) {
-  return (
-    <h2 className="flex items-center gap-3 text-xl font-semibold text-forest">
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-forest font-mono text-sm text-lime"
-      >
-        {n}
-      </span>
-      {children}
-    </h2>
-  )
-}
-
-function Skeleton() {
+function CheckoutSkeleton() {
   return (
     <div aria-hidden className="mt-10 grid gap-10 lg:grid-cols-12">
       <div className="space-y-6 lg:col-span-8">
-        <div className="h-40 animate-pulse rounded-lg bg-sage" />
-        <div className="h-56 animate-pulse rounded-lg bg-sage" />
+        <Skeleton className="h-44 rounded-3xl" />
+        <Skeleton className="h-56 rounded-3xl" />
       </div>
-      <div className="h-72 animate-pulse rounded-lg bg-sage lg:col-span-4" />
+      <Skeleton className="h-80 rounded-3xl lg:col-span-4" />
     </div>
   )
 }
 
-/** Buyer-only (see router). One screen: address, read-only review, notes, then submit. */
+/**
+ * Buyer-only (see router). Two steps here (address, then review + notes + submit) and the
+ * confirmation page as the third. The submit logic is unchanged by the steps.
+ */
 export function CheckoutPage() {
   useDocumentTitle('Checkout')
   const navigate = useNavigate()
@@ -69,6 +61,8 @@ export function CheckoutPage() {
   const [checking, setChecking] = useState(false)
   const [preparing, setPreparing] = useState(false)
   const inFlight = useRef(false) // synchronous guard against double submits
+  const [step, setStep] = useState<0 | 1>(0)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
 
   const checkout = useCheckout((data, variables) => {
     const state: ConfirmationState = { orders: data.orders, sellerNames: variables.sellerNames }
@@ -136,6 +130,7 @@ export function CheckoutPage() {
           setError(described)
           if (described.kind === 'address') {
             setChosenId(null)
+            setStep(0)
             void refetchAddresses()
           }
           if (described.kind === 'uncertain') {
@@ -156,148 +151,240 @@ export function CheckoutPage() {
     setError(undefined)
   }
 
+  function goTo(next: 0 | 1) {
+    if (next === 1 && addressId === null) {
+      setAddressError('Choose a delivery address.')
+      return
+    }
+    setAddressError(undefined)
+    setStep(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    requestAnimationFrame(() => stepHeading.current?.focus({ preventScroll: true }))
+  }
+
+  const selectedAddress = addresses?.find((a) => a.id === addressId)
+  const noAddresses = !addresses || addresses.length === 0
+
   if (checkout.isSuccess) return null // navigating to the confirmation page
 
   return (
-    <Container className="py-12 sm:py-16">
+    <Container className="py-10 sm:py-14">
       <Link
         to="/cart"
-        className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-forest"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-forest"
       >
         <ArrowLeft aria-hidden className="size-4" /> Back to cart
       </Link>
-      <p className="mt-6 font-mono text-xs uppercase tracking-widest text-ink-muted">
-        Buyer checkout
-      </p>
-      <h1 className="mt-3 text-4xl font-semibold text-forest sm:text-5xl">Checkout</h1>
+      <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="eyebrow">Checkout</p>
+          <h1 className="mt-2 text-display font-semibold text-forest">Send your order request</h1>
+        </div>
+        <CheckoutSteps current={step} className="w-full lg:max-w-xl" />
+      </div>
 
       {!cart && cartQuery.isPending ? (
-        <Skeleton />
+        <CheckoutSkeleton />
       ) : !cart ? (
-        <div className="mt-10">
-          <EmptyState title="Couldn’t load your cart" alert>
-            {getErrorMessage(cartQuery.error)}{' '}
-            <button onClick={() => refetchCart()} className="font-medium text-forest underline">
-              Try again
-            </button>
-          </EmptyState>
-        </div>
+        <ErrorState
+          className="mt-10"
+          title="Couldn’t load your cart"
+          onRetry={() => refetchCart()}
+          retrying={cartQuery.isFetching}
+        >
+          {getErrorMessage(cartQuery.error)}
+        </ErrorState>
       ) : cart.items.length === 0 ? (
-        <div className="mt-10">
-          <EmptyState title="Your cart is empty">
-            {possiblyPlaced ? (
-              <>
-                If you just tried to place an order request, it probably went through. Check{' '}
-                <Link to="/account/orders" className="font-medium text-forest underline">
-                  My orders
-                </Link>{' '}
-                to confirm.
-              </>
-            ) : (
-              'Add products before checking out.'
-            )}
-            <div>
-              <Link to="/" className={`${buttonStyles({ variant: 'accent' })} mt-4`}>
+        <EmptyState
+          className="mt-10"
+          title="Your cart is empty"
+          illustration="cart"
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              {possiblyPlaced && (
+                <Link to="/account/orders" className={buttonStyles({ variant: 'primary' })}>
+                  Check My orders
+                </Link>
+              )}
+              <Link
+                to="/"
+                className={buttonStyles({ variant: possiblyPlaced ? 'outline' : 'primary' })}
+              >
                 Browse products
               </Link>
             </div>
-          </EmptyState>
-        </div>
+          }
+        >
+          {possiblyPlaced
+            ? 'If you just tried to place an order request, it probably went through. Check My orders to confirm.'
+            : 'Add products before checking out.'}
+        </EmptyState>
       ) : (
-        <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} noValidate className="mt-10">
+        <form
+          onSubmit={(e) => {
+            // Only the review step can send the request.
+            if (step !== 1) {
+              e.preventDefault()
+              return
+            }
+            void handleSubmit(onSubmit)(e)
+          }}
+          noValidate
+          className="mt-10"
+        >
           {error && (
             <div
               role="alert"
-              className="mb-8 rounded-xl border border-danger/40 bg-danger/5 px-5 py-4"
+              className="mb-8 rounded-2xl bg-danger-soft px-5 py-4 ring-1 ring-danger/20"
             >
-              <p className="text-sm text-danger">{error.message}</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                {error.kind === 'uncertain' && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={checkCart}
-                    disabled={checking}
-                  >
-                    {checking && <Loader2 aria-hidden className="size-4 animate-spin" />}
-                    Check my cart
-                  </Button>
-                )}
-                {['stale-cart', 'inventory', 'cart'].includes(error.kind) && (
-                  <Link to="/cart" className={buttonStyles({ variant: 'outline', size: 'sm' })}>
-                    Review cart
-                  </Link>
-                )}
-              </div>
+              <p className="text-sm font-medium text-danger">{error.message}</p>
+              {(error.kind === 'uncertain' ||
+                ['stale-cart', 'inventory', 'cart'].includes(error.kind)) && (
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {error.kind === 'uncertain' && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={checkCart}
+                      disabled={checking}
+                    >
+                      {checking && <Loader2 aria-hidden className="size-4 animate-spin" />}
+                      Check my cart
+                    </Button>
+                  )}
+                  {['stale-cart', 'inventory', 'cart'].includes(error.kind) && (
+                    <Link to="/cart" className={buttonStyles({ variant: 'outline', size: 'sm' })}>
+                      Review cart
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="space-y-12 lg:col-span-8">
-              <section aria-labelledby="co-address">
-                <div id="co-address">
-                  <SectionTitle n={1}>Delivery address</SectionTitle>
-                </div>
-                <div className="mt-5">
-                  <CheckoutAddressSection
-                    query={addressesQuery}
-                    selectedId={addressId}
-                    onSelect={(id) => {
-                      setChosenId(id)
-                      setAddressError(undefined)
-                    }}
-                    disabled={pending}
-                    error={addressError}
-                  />
-                </div>
-              </section>
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 space-y-10 lg:col-span-8">
+              {step === 0 ? (
+                <section aria-labelledby="co-address">
+                  <h2
+                    id="co-address"
+                    ref={stepHeading}
+                    tabIndex={-1}
+                    className="text-title font-semibold text-forest outline-none"
+                  >
+                    Where should it be delivered?
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Every seller in this checkout receives the same delivery address.
+                  </p>
+                  <div className="mt-5">
+                    <CheckoutAddressSection
+                      query={addressesQuery}
+                      selectedId={addressId}
+                      onSelect={(id) => {
+                        setChosenId(id)
+                        setAddressError(undefined)
+                      }}
+                      disabled={pending}
+                      error={addressError}
+                    />
+                  </div>
+                </section>
+              ) : (
+                <>
+                  <section aria-labelledby="co-review">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                      <h2
+                        id="co-review"
+                        ref={stepHeading}
+                        tabIndex={-1}
+                        className="text-title font-semibold text-forest outline-none"
+                      >
+                        Review your order requests
+                      </h2>
+                      <Link to="/cart" className="text-sm font-medium text-forest underline">
+                        Change in cart
+                      </Link>
+                    </div>
 
-              <section aria-labelledby="co-review">
-                <div id="co-review" className="flex items-baseline justify-between gap-4">
-                  <SectionTitle n={2}>Review your order</SectionTitle>
-                  <Link to="/cart" className="text-sm font-medium text-forest underline">
-                    Change in cart
-                  </Link>
-                </div>
-                <div className="mt-5">
-                  <CheckoutOrderReview cart={cart} />
-                </div>
-              </section>
+                    {selectedAddress && (
+                      <div className="mt-5 flex items-start gap-4 rounded-3xl bg-mist p-5">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-paper text-forest shadow-card">
+                          <MapPin aria-hidden className="size-5" />
+                        </span>
+                        <div className="min-w-0 flex-1 text-sm">
+                          <p className="text-xs text-ink-muted">Delivering to</p>
+                          <p className="mt-0.5 font-semibold text-forest [overflow-wrap:anywhere]">
+                            {selectedAddress.full_name}
+                            <span className="font-normal text-ink-muted">
+                              {' '}
+                              · {selectedAddress.phone}
+                            </span>
+                          </p>
+                          <p className="mt-1 text-charcoal [overflow-wrap:anywhere]">
+                            {selectedAddress.address_line_1}
+                            {selectedAddress.address_line_2 &&
+                              `, ${selectedAddress.address_line_2}`}
+                            , {selectedAddress.city}, {selectedAddress.state}{' '}
+                            {selectedAddress.postal_code}, {selectedAddress.country}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={pending}
+                          onClick={() => goTo(0)}
+                        >
+                          Change
+                        </Button>
+                      </div>
+                    )}
 
-              <section aria-labelledby="co-notes">
-                <div id="co-notes">
-                  <SectionTitle n={3}>Notes</SectionTitle>
-                </div>
-                <fieldset disabled={pending} className="mt-5">
-                  <CheckoutNotes
-                    length={notesLength}
-                    error={formState.errors.notes?.message}
-                    {...register('notes')}
-                  />
-                </fieldset>
-              </section>
+                    <div className="mt-5">
+                      <CheckoutOrderReview cart={cart} />
+                    </div>
+                  </section>
+
+                  <section aria-label="Notes for the sellers">
+                    <fieldset
+                      disabled={pending}
+                      className="rounded-3xl bg-paper p-5 shadow-card ring-1 ring-line"
+                    >
+                      <CheckoutNotes
+                        length={notesLength}
+                        error={formState.errors.notes?.message}
+                        {...register('notes')}
+                      />
+                    </fieldset>
+                  </section>
+                </>
+              )}
             </div>
 
             <div className="lg:col-span-4">
-              <aside aria-label="Order summary" className="surface p-6 lg:sticky lg:top-24">
-                <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-                  Summary
-                </p>
-                <dl className="mt-5 divide-y divide-line">
-                  <div className="flex justify-between py-3 text-sm">
-                    <dt className="text-ink-muted">Items</dt>
-                    <dd className="font-mono text-forest">{cart.total_items}</dd>
+              <aside
+                aria-label="Order summary"
+                className="rounded-3xl bg-paper p-6 shadow-lift ring-1 ring-line lg:sticky lg:top-36"
+              >
+                <h2 className="text-title font-semibold text-forest">Summary</h2>
+                <dl className="mt-5 space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-ink-muted">Products</dt>
+                    <dd className="font-medium text-forest tabular-nums">{cart.total_items}</dd>
                   </div>
-                  <div className="flex justify-between py-3 text-sm">
+                  <div className="flex justify-between">
                     <dt className="text-ink-muted">
                       {cart.seller_groups.length === 1 ? 'Order request' : 'Order requests'}
                     </dt>
-                    <dd className="font-mono text-forest">{cart.seller_groups.length}</dd>
+                    <dd className="font-medium text-forest tabular-nums">
+                      {cart.seller_groups.length}
+                    </dd>
                   </div>
-                  <div className="flex items-baseline justify-between py-4">
-                    <dt className="font-medium text-forest">Total</dt>
-                    <dd className="font-mono text-2xl font-medium text-forest">
+                  <div className="flex items-baseline justify-between border-t border-line pt-4">
+                    <dt className="font-semibold text-forest">Total</dt>
+                    <dd className="text-2xl font-semibold tracking-tight text-forest tabular-nums">
                       {cart.total_amount === null ? (
                         <span className="text-base">Price on request</span>
                       ) : (
@@ -307,43 +394,53 @@ export function CheckoutPage() {
                   </div>
                 </dl>
                 {cart.total_amount === null && (
-                  <p className="text-sm text-ink-muted">
+                  <p className="mt-3 text-xs text-ink-muted">
                     Some items are priced on request, so a total can’t be calculated.
                   </p>
                 )}
                 {cart.seller_groups.length > 1 && (
-                  <p className="mt-3 text-sm text-ink-muted">
+                  <p className="mt-3 text-xs text-ink-muted">
                     One separate order request is sent to each seller.
                   </p>
                 )}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="mt-6 w-full"
-                  disabled={
-                    pending ||
-                    preparing ||
-                    uncertain ||
-                    cooldown > 0 ||
-                    !addresses ||
-                    addresses.length === 0
-                  }
-                >
-                  {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
-                  {pending
-                    ? 'Placing request…'
-                    : cooldown > 0
-                      ? `Try again in ${cooldown}s`
-                      : 'Place order request'}
-                </Button>
+                {/* Distinct keys: reusing one DOM button whose type flips to "submit" during the
+                    click would let the browser submit the form on that same click. */}
+                {step === 0 ? (
+                  <Button
+                    key="continue"
+                    type="button"
+                    size="lg"
+                    className="mt-6 w-full"
+                    disabled={noAddresses}
+                    onClick={() => goTo(1)}
+                  >
+                    Continue to review <ArrowRight aria-hidden className="size-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    key="submit"
+                    type="submit"
+                    size="lg"
+                    className="mt-6 w-full"
+                    disabled={pending || preparing || uncertain || cooldown > 0 || noAddresses}
+                  >
+                    {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+                    {pending
+                      ? 'Placing request…'
+                      : cooldown > 0
+                        ? `Try again in ${cooldown}s`
+                        : 'Place order request'}
+                  </Button>
+                )}
                 {uncertain && (
                   <p className="mt-3 text-sm text-ink-muted">
                     Check your cart before trying again.
                   </p>
                 )}
-                <p className="mt-4 border-t border-line pt-4 text-sm text-ink-muted">
-                  Payment is arranged directly with each seller. Marto does not collect payment.
+                <p className="mt-5 flex gap-2 border-t border-line pt-5 text-xs leading-relaxed text-ink-muted">
+                  <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-forest" />
+                  No payment is collected on Marto. Payment is arranged directly with each seller.
                 </p>
               </aside>
             </div>

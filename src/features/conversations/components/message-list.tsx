@@ -1,6 +1,8 @@
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import { dayKey, formatDate } from '@/lib/date'
 import type { Message } from '../types'
+import { cn } from '@/lib/cn'
+import { useBuyerSkin } from '../skin'
 import { MessageBubble } from './message-bubble'
 
 const NEAR_BOTTOM_PX = 80
@@ -15,6 +17,7 @@ interface Props {
  * (or the newest message is their own); otherwise it leaves the scroll position alone.
  */
 export function MessageList({ messages, userId }: Props) {
+  const buyer = useBuyerSkin()
   const scroller = useRef<HTMLDivElement>(null)
   const nearBottom = useRef(true)
   const lastSeenId = useRef<number | undefined>(undefined)
@@ -43,17 +46,27 @@ export function MessageList({ messages, userId }: Props) {
         const el = e.currentTarget
         nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX
       }}
-      className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
+      className={cn(
+        'flex-1 overflow-y-auto px-4 py-5 sm:px-6',
+        buyer ? 'space-y-3 bg-canvas sm:px-8' : 'space-y-4',
+      )}
     >
       {messages.map((m, i) => {
         const newDay = i === 0 || dayKey(messages[i - 1].created_at) !== dayKey(m.created_at)
         return (
           <Fragment key={m.id}>
-            {newDay && (
-              <p className="pt-2 text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-                {formatDate(m.created_at)}
-              </p>
-            )}
+            {newDay &&
+              (buyer ? (
+                <p className="flex items-center gap-3 pt-3 pb-1 text-xs font-medium text-ink-muted">
+                  <span aria-hidden className="h-px flex-1 bg-line" />
+                  {formatDate(m.created_at)}
+                  <span aria-hidden className="h-px flex-1 bg-line" />
+                </p>
+              ) : (
+                <p className="pt-2 text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted">
+                  {formatDate(m.created_at)}
+                </p>
+              ))}
             <MessageBubble message={m} mine={m.sender_id === userId} seen={m.id === seenId} />
           </Fragment>
         )

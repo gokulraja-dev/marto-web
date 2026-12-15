@@ -10,6 +10,8 @@ async function fetchProducts(filters: ProductFilters) {
       domain_id: filters.domainId,
       category_id: filters.categoryId,
       seller_id: filters.sellerId,
+      min_price: filters.minPrice,
+      max_price: filters.maxPrice,
       page: filters.page,
       limit: filters.limit,
     },
@@ -17,11 +19,12 @@ async function fetchProducts(filters: ProductFilters) {
   return data
 }
 
-export function useDiscoveryProducts(filters: ProductFilters) {
+export function useDiscoveryProducts(filters: ProductFilters, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['discovery', 'products', filters],
     queryFn: () => fetchProducts(filters),
     placeholderData: keepPreviousData,
+    enabled: options?.enabled ?? true,
   })
 }
 

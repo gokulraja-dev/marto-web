@@ -12,7 +12,7 @@ interface Props {
 export function OrderStatusFilter({ active, counts, hrefFor }: Props) {
   return (
     <nav aria-label="Filter orders by status">
-      <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <ul className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {FILTERS.map((f) => {
           const isActive = f.value === active
           const count = counts[f.value]
@@ -23,18 +23,19 @@ export function OrderStatusFilter({ active, counts, hrefFor }: Props) {
                 replace
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                  'inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors',
                   isActive
-                    ? 'border-forest bg-forest text-ivory shadow-sm'
-                    : 'border-line bg-white text-forest hover:border-forest/40 hover:bg-sage/50',
-                  !isActive && count === 0 && 'text-ink-muted',
+                    ? 'bg-forest text-ivory shadow-card'
+                    : count === 0
+                      ? 'bg-transparent text-ink-muted ring-1 ring-line hover:bg-paper'
+                      : 'bg-paper text-forest ring-1 ring-line hover:ring-forest/40',
                 )}
               >
                 {f.label}
                 <span
                   className={cn(
-                    'rounded-full px-1.5 font-mono text-xs',
-                    isActive ? 'bg-ivory/15 text-lime' : 'bg-sage text-forest',
+                    'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs tabular-nums',
+                    isActive ? 'bg-lime text-forest' : 'bg-mist text-forest',
                   )}
                 >
                   {count}

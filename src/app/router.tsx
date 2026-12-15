@@ -1,8 +1,8 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { RootLayout } from '@/app/layouts/root-layout'
 import { RoleAwareLayout } from '@/app/layouts/role-aware-layout'
 import { SellerLayout } from '@/app/layouts/seller-layout'
-import { AdminLayout, type AdminRouteHandle } from '@/app/layouts/admin-layout'
+import { AdminLayout } from '@/app/layouts/admin-layout'
 import { ErrorFallback } from '@/components/error-fallback'
 import { NotFoundPage } from '@/app/not-found-page'
 import { AccountPage, LoginPage, RegisterPage, RequireRole } from '@/features/auth'
@@ -17,7 +17,7 @@ import { AddressesPage } from '@/features/addresses'
 import { CartPage } from '@/features/cart'
 import { CheckoutPage, OrderConfirmationPage } from '@/features/checkout'
 import { MessagesPage } from '@/features/conversations'
-import { NotificationsPage } from '@/features/notifications'
+import { BuyerNotificationsPage, NotificationsPage } from '@/features/notifications'
 import { OrderDetailPage, OrdersPage } from '@/features/orders'
 import {
   SellerCategoriesPage,
@@ -30,15 +30,32 @@ import {
   SellerProfilePage,
 } from '@/features/seller'
 import { HomePage, ProductDetailPage, SellerStorefrontPage } from '@/features/storefront'
+import { handle } from '@/lib/route-handle'
 
 // React Router catches render errors inside routes itself, so each top-level route needs an
 // errorElement; the ErrorBoundary in main.tsx covers everything outside the router.
 const errorElement = <ErrorFallback />
 
-const handle = (h: AdminRouteHandle) => h
 const domainsCrumb = [{ label: 'Domains', to: '/admin/domains' }]
+const productsCrumb = [{ label: 'Products', to: '/seller/products' }]
+const ordersCrumb = [{ label: 'Orders', to: '/seller/orders' }]
+
+// Development-only component gallery (never part of the production bundle).
+const devRoutes: RouteObject[] = import.meta.env.DEV
+  ? [
+      {
+        path: '_design',
+        errorElement,
+        // Inside the DEV-only branch, so production builds drop the import entirely.
+        lazy: async () => ({
+          Component: (await import('@/app/design-system-route')).DesignSystemRoute,
+        }),
+      },
+    ]
+  : []
 
 export const router = createBrowserRouter([
+  ...devRoutes,
   // Admin area: its own shell, admin-only.
   {
     element: <RequireRole roles={['ADMIN']} />,
@@ -74,14 +91,43 @@ export const router = createBrowserRouter([
         path: 'seller',
         element: <SellerLayout />,
         children: [
-          { index: true, element: <SellerHomePage /> },
-          { path: 'profile', element: <SellerProfilePage /> },
-          { path: 'categories', element: <SellerCategoriesPage /> },
-          { path: 'products', element: <SellerProductsPage /> },
-          { path: 'products/new', element: <SellerProductNewPage /> },
-          { path: 'products/:productId', element: <SellerProductEditPage /> },
-          { path: 'orders', element: <SellerOrdersPage /> },
-          { path: 'orders/:orderId', element: <SellerOrderDetailPage /> },
+          { index: true, element: <SellerHomePage />, handle: handle({ title: 'Dashboard' }) },
+          {
+            path: 'profile',
+            element: <SellerProfilePage />,
+            handle: handle({ title: 'Store profile' }),
+          },
+          {
+            path: 'categories',
+            element: <SellerCategoriesPage />,
+            handle: handle({ title: 'Categories' }),
+          },
+          {
+            path: 'products',
+            element: <SellerProductsPage />,
+            handle: handle({ title: 'Products' }),
+          },
+          {
+            path: 'products/new',
+            element: <SellerProductNewPage />,
+            handle: handle({ title: 'New product', crumbs: productsCrumb }),
+          },
+          {
+            path: 'products/:productId',
+            element: <SellerProductEditPage />,
+            handle: handle({ title: 'Edit product', crumbs: productsCrumb }),
+          },
+          { path: 'orders', element: <SellerOrdersPage />, handle: handle({ title: 'Orders' }) },
+          {
+            path: 'orders/:orderId',
+            element: <SellerOrderDetailPage />,
+            handle: handle({ title: 'Order details', crumbs: ordersCrumb }),
+          },
+          {
+            path: 'notifications',
+            element: <NotificationsPage />,
+            handle: handle({ title: 'Notifications' }),
+          },
         ],
       },
     ],
@@ -95,8 +141,19 @@ export const router = createBrowserRouter([
       {
         element: <RequireRole roles={['BUYER', 'SELLER']} />,
         children: [
-          { path: 'account/messages', element: <MessagesPage /> },
-          { path: 'account/messages/:orderId', element: <MessagesPage /> },
+          {
+            path: 'account/messages',
+            element: <MessagesPage />,
+            handle: handle({ title: 'Messages' }),
+          },
+          {
+            path: 'account/messages/:orderId',
+            element: <MessagesPage />,
+            handle: handle({
+              title: 'Conversation',
+              crumbs: [{ label: 'Messages', to: '/account/messages' }],
+            }),
+          },
         ],
       },
     ],
@@ -116,7 +173,7 @@ export const router = createBrowserRouter([
         children: [
           { path: 'account', element: <AccountPage /> },
           { path: 'account/addresses', element: <AddressesPage /> },
-          { path: 'account/notifications', element: <NotificationsPage /> },
+          { path: 'account/notifications', element: <BuyerNotificationsPage /> },
           { path: 'account/orders', element: <OrdersPage /> },
           { path: 'account/orders/:orderId', element: <OrderDetailPage /> },
           { path: 'cart', element: <CartPage /> },

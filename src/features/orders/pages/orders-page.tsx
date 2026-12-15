@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Info, PackageCheck } from 'lucide-react'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/empty-state'
+import { ErrorState } from '@/components/ui/error-state'
+import { Pagination } from '@/components/ui/pagination'
+import { Skeleton } from '@/components/ui/skeleton'
 import { getErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useAllBuyerOrders } from '../api/use-orders'
@@ -11,7 +14,6 @@ import type { ActionNotice } from '../components/order-actions'
 import { OrderCard } from '../components/order-card'
 import { OrderStatusFilter } from '../components/order-status-filter'
 import { FILTERS, readStatus, type StatusFilter } from '../order-filters'
-import { OrdersPagination } from '../components/orders-pagination'
 import { useSellerNames } from '../use-seller-names'
 
 const PAGE_SIZE = 8
@@ -31,11 +33,11 @@ function listQuery(status: StatusFilter, page = 1) {
 
 const listHref = (status: StatusFilter, page = 1) => `/account/orders${listQuery(status, page)}`
 
-function Skeleton() {
+function OrdersSkeleton() {
   return (
-    <div aria-hidden className="mt-8 space-y-5">
+    <div aria-hidden className="mt-8 space-y-4">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-60 animate-pulse rounded-2xl bg-sage" />
+        <Skeleton key={i} className="h-48 rounded-3xl" />
       ))}
     </div>
   )
@@ -57,7 +59,7 @@ export function OrdersPage() {
   const [params] = useSearchParams()
   const status = readStatus(params.get('status'))
   const page = readPage(params.get('page'))
-  const { data, isPending, isError, error, refetch } = useAllBuyerOrders()
+  const { data, isPending, isError, error, refetch, isFetching } = useAllBuyerOrders()
   const sellers = useSellerNames()
   const [notice, setNotice] = useState<ActionNotice>()
   const noticeRef = useRef<HTMLDivElement>(null)
@@ -83,28 +85,48 @@ export function OrdersPage() {
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const from = listQuery(status, page)
 
+  const awaiting = counts.DELIVERED
+
   return (
     <Container className="py-10 sm:py-14">
       <Link
         to="/account"
-        className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-forest"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-forest"
       >
         <ArrowLeft aria-hidden className="size-4" /> Account
       </Link>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">Your account</p>
-          <h1 className="mt-3 text-4xl font-semibold text-forest sm:text-5xl">My orders</h1>
-          <p className="mt-3 max-w-xl text-ink-muted">
-            Track your requests, follow what sellers are doing and confirm what you have received.
-            {data && data.total > 0 && (
-              <span className="font-medium text-forest">
-                {' '}
-                {data.total === 1 ? '1 order' : `${data.total} orders`} in total.
-              </span>
+          <p className="eyebrow">Your account</p>
+          <h1 className="mt-2 text-display font-semibold text-forest">My orders</h1>
+          <p className="mt-2 max-w-xl text-ink-muted">
+            {data && data.total > 0 ? (
+              <>
+                <span className="font-semibold text-forest">
+                  {data.total === 1 ? '1 order' : `${data.total} orders`}
+                </span>{' '}
+                · track requests, follow what sellers are doing and confirm what you’ve received.
+              </>
+            ) : (
+              'Track your requests, follow what sellers are doing and confirm what you’ve received.'
             )}
           </p>
         </div>
+        {awaiting > 0 && status !== 'DELIVERED' && (
+          <Link
+            to={listHref('DELIVERED')}
+            replace
+            className="flex items-center gap-3 rounded-2xl bg-lime-200 px-4 py-3 text-sm text-forest ring-1 ring-lime-600/40 transition hover:bg-lime"
+          >
+            <PackageCheck aria-hidden className="size-5 shrink-0" />
+            <span>
+              <span className="font-semibold">
+                {awaiting} {awaiting === 1 ? 'order needs' : 'orders need'} your confirmation
+              </span>
+              <span className="block text-xs text-forest/75">Delivered by the seller</span>
+            </span>
+          </Link>
+        )}
       </div>
 
       {data && data.total > 0 && (
@@ -124,8 +146,8 @@ export function OrdersPage() {
           <p
             className={
               notice.kind === 'error'
-                ? 'rounded-xl border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger'
-                : 'surface-muted px-4 py-3 text-sm text-forest'
+                ? 'rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger ring-1 ring-danger/20'
+                : 'rounded-2xl bg-success-soft px-4 py-3 text-sm font-medium text-success'
             }
           >
             {notice.message}
@@ -134,56 +156,66 @@ export function OrdersPage() {
       </div>
 
       {isPending ? (
-        <Skeleton />
+        <OrdersSkeleton />
       ) : isError ? (
-        <div className="mt-8">
-          <EmptyState title="Couldn’t load your orders" alert>
-            {getErrorMessage(error)}{' '}
-            <button onClick={() => refetch()} className="font-medium text-forest underline">
-              Try again
-            </button>
-          </EmptyState>
-        </div>
+        <ErrorState
+          className="mt-8"
+          title="Couldn’t load your orders"
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        >
+          {getErrorMessage(error)}
+        </ErrorState>
       ) : data.total === 0 ? (
-        <div className="mt-8">
-          <EmptyState title="You haven’t placed any orders yet">
-            Orders you request from sellers will appear here.
-            <div>
-              <Link to="/" className={`${buttonStyles({ variant: 'accent' })} mt-4`}>
-                Browse products
-              </Link>
-            </div>
-          </EmptyState>
-        </div>
+        <EmptyState
+          className="mt-8"
+          illustration="orders"
+          title="You haven’t placed any orders yet"
+          action={
+            <Link to="/" className={buttonStyles({ variant: 'primary' })}>
+              Browse products
+            </Link>
+          }
+        >
+          Orders you request from sellers appear here, with their status and a conversation for each
+          one.
+        </EmptyState>
       ) : filtered.length === 0 ? (
-        <div className="mt-8">
-          <EmptyState title={`No ${status.toLowerCase()} orders`}>
-            {EMPTY_TEXT[status]}
-            <div>
-              <Link to="/account/orders" className={`${buttonStyles({ variant: 'outline' })} mt-4`}>
-                Show all orders
-              </Link>
-            </div>
-          </EmptyState>
-        </div>
+        <EmptyState
+          className="mt-8"
+          size="compact"
+          illustration="orders"
+          title={`No ${status.toLowerCase()} orders`}
+          action={
+            <Link to="/account/orders" className={buttonStyles({ variant: 'outline' })}>
+              Show all orders
+            </Link>
+          }
+        >
+          {EMPTY_TEXT[status]}
+        </EmptyState>
       ) : outOfRange ? (
-        <div className="mt-8">
-          <EmptyState title="That page doesn’t exist">
+        <EmptyState
+          className="mt-8"
+          size="compact"
+          title="That page doesn’t exist"
+          action={
             <Link
               to={listHref(status, totalPages)}
-              className={`${buttonStyles({ variant: 'accent' })} mt-4`}
+              className={buttonStyles({ variant: 'primary' })}
             >
               Go to the last page
             </Link>
-          </EmptyState>
-        </div>
+          }
+        />
       ) : (
         <>
-          <p aria-live="polite" className="mt-6 text-sm text-ink-muted">
+          <p aria-live="polite" className="mt-6 flex items-center gap-1.5 text-sm text-ink-muted">
+            <Info aria-hidden className="size-3.5 text-ink-subtle" />
             Showing {visible.length} of {filtered.length}{' '}
             {status === 'ALL' ? 'orders' : `${status.toLowerCase()} orders`}, newest first
           </p>
-          <ul className="mt-4 space-y-5">
+          <ul className="mt-4 space-y-4">
             {visible.map((order) => (
               <OrderCard
                 key={order.id}
@@ -195,7 +227,8 @@ export function OrdersPage() {
               />
             ))}
           </ul>
-          <OrdersPagination
+          <Pagination
+            className="mt-10"
             page={page}
             totalPages={totalPages}
             hrefFor={(p) => listHref(status, p)}

@@ -7,7 +7,7 @@ import { formatDate } from '@/lib/date'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useAuthStore } from '@/stores/auth-store'
 import { useAdminDomains, usePublicCounts } from '../api/use-admin'
-import { DomainStatusBadge } from '../components/domain-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 import { DomainThumb } from '../components/domain-thumb'
 import { StatTile } from '../components/stat-tile'
 
@@ -168,7 +168,7 @@ export function AdminOverviewPage() {
                         Updated {formatDate(d.updated_at)}
                       </span>
                     </span>
-                    <DomainStatusBadge active={d.is_active} />
+                    <ActiveBadge active={d.is_active} />
                   </Link>
                 </li>
               ))}

@@ -156,6 +156,15 @@ Tokens live in `src/styles/index.css` under `@theme`; use the Tailwind utilities
 
 ## Buyer header and orders (notes)
 
-- `SiteHeader` takes slots (`quickLinks`, `utilities`, `account`, `drawer`); `RootLayout` fills them with auth/cart/notification components. Bell and cart stay visible on phones; everything else moves into the hamburger drawer.
+- `SiteHeader` takes slots (`search`, `domainMenu`, `quickLinks`, `utilities`, `account`); `RootLayout` fills them with storefront/auth/cart/notification components. Bell and cart stay visible on phones; everything else is in the phone tab bar (Browse sheet, Orders, Messages, Account sheet).
 - Notification behaviour is shared via `features/notifications/api/use-notification-actions.ts` (bell popover and `/account/notifications`).
 - `GET /orders/buyer` has no status parameter, so My orders loads all pages once (`useAllBuyerOrders`, key `['orders','all']`) and filters/pages on the client; `?status=` and `?page=` live in the URL. Order thumbnails come from the public product endpoint (`useDiscoveryProduct`) and fall back to a monogram.
+
+## Design system 2.0 (Phase 2)
+
+- Tokens in `styles/index.css`: brand + `canvas`/`paper`/`mist` surfaces, `ink-subtle` (icons only), semantic `success|warning|danger|info` (+ `-soft`), type scale `text-hero|display|headline|title|eyebrow`, `shadow-overlay`, motion keyframes (`animate-dialog-in`, `animate-sheet-in-left`, `animate-toast-in`, …).
+- Shared primitives in `components/ui/`: Button/IconButton (`buttonStyles`, `iconButtonStyles`, `pill`), Badge/ActiveBadge, Field/TextField/TextareaField/SelectField/SearchField, Dialog (native `<dialog>`, `placement` center|left|right) and ConfirmDialog, DropdownMenu/MenuItem/MenuSeparator, Tabs/TabPanel, Tooltip, Toaster (+ `toast()` from `stores/toast-store.ts`), Skeleton, Pagination, Breadcrumbs, PageHeader, EmptyState/ErrorState, StatCard, Avatar, ImageDropzone. Illustrations: `components/illustrations/` (SpotIllustration, PatternArt). Do not hand-roll these again.
+- `cn()` only joins classes; it does not resolve conflicts. Never override a component's display/radius/size with className (e.g. `hidden` on an `inline-flex` button): wrap it, or use an option such as `pill`.
+- Dialog focus: mark the initial target with `data-autofocus` (React's `autoFocus` does not reach the native dialog).
+- Shells: buyer `RootLayout` (editorial header, `DomainMenu`, `HeaderSearch`, phone `BuyerTabBar`), seller `SellerLayout` (light studio sidebar), admin `AdminLayout` (dark control centre with a database status chip (`SystemStatus`, `GET /health/db`)). Seller/admin titles and breadcrumbs come from route `handle` (`lib/route-handle.ts`). Inside those shells `Container` is flush (`FlushContainerContext`).
+- `/_design` is a dev-only component gallery; it is not in production builds.

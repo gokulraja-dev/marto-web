@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
 import { getErrorMessage, getErrorStatus } from '@/lib/errors'
 import { MESSAGE_MAX, charCount, messageSchema, type MessageValues } from '../schemas'
+import { useBuyerSkin } from '../skin'
 
 /** Show the counter once the message is close to the limit. */
 const COUNTER_FROM = 1800
@@ -33,6 +34,7 @@ export function MessageComposer({ onSend }: Props) {
     resolver: zodResolver(messageSchema),
     defaultValues: { message: '' },
   })
+  const buyer = useBuyerSkin()
   const [sendError, setSendError] = useState<string>()
   const [pending, setPending] = useState(false)
   // Synchronous guard: Enter-repeat or a double click can submit twice before `pending` renders.
@@ -64,7 +66,7 @@ export function MessageComposer({ onSend }: Props) {
     <form
       onSubmit={(e) => void handleSubmit(submit)(e)}
       noValidate
-      className="border-t border-line bg-white p-3 sm:p-4"
+      className={cn('border-t border-line p-3 sm:p-4', buyer ? 'bg-paper' : 'bg-white')}
     >
       {error && (
         <p role="alert" className="mb-2 text-sm text-danger">

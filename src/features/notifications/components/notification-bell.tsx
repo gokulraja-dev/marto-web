@@ -195,9 +195,9 @@ export function NotificationBell() {
               </>
             )}
           </div>
-          {role === 'BUYER' && (
+          {(role === 'BUYER' || role === 'SELLER') && (
             <Link
-              to="/account/notifications"
+              to={role === 'SELLER' ? '/seller/notifications' : '/account/notifications'}
               className="block border-t border-line bg-sage/40 px-4 py-3 text-center text-sm font-medium text-forest hover:bg-sage"
             >
               View all notifications

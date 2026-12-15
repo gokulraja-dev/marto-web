@@ -10,7 +10,7 @@ import { fmt } from '../stock'
 import type { Product } from '../types'
 import { DeleteProductConfirm } from './delete-product-confirm'
 import { InventorySummary } from './inventory-summary'
-import { ProductStatusBadge } from './product-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 
 function focusLater(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus())
@@ -61,7 +61,7 @@ export function ProductCard({ product: p, categoryName, notify }: Props) {
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <ProductStatusBadge active={p.is_active} />
+            <ActiveBadge active={p.is_active} />
             <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">
               {categoryName ?? 'Category unavailable'}
             </span>

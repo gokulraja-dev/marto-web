@@ -4,6 +4,6 @@ import { buttonStyles, type StyleOptions } from './button-styles'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement>, StyleOptions {}
 
-export function Button({ variant, size, className, ...props }: Props) {
-  return <button className={cn(buttonStyles({ variant, size }), className)} {...props} />
+export function Button({ variant, size, pill, className, ...props }: Props) {
+  return <button className={cn(buttonStyles({ variant, size, pill }), className)} {...props} />
 }

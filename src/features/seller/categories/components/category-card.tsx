@@ -5,7 +5,7 @@ import { getErrorMessage, getErrorStatus } from '@/lib/errors'
 import { useDeleteCategory, useUpdateCategory } from '../api/use-categories'
 import { DELETE_CONFLICT_MESSAGE } from '../errors'
 import type { Category } from '../types'
-import { CategoryStatusBadge } from './category-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 
 type Confirm = 'deactivate' | 'delete' | undefined
 
@@ -77,7 +77,7 @@ export function CategoryCard({ category: c, domainName, editDisabled, onEdit, no
   return (
     <li className="min-w-0 surface p-5 sm:p-6" aria-busy={busy}>
       <div className="flex flex-wrap items-center gap-2">
-        <CategoryStatusBadge active={c.is_active} />
+        <ActiveBadge active={c.is_active} />
         <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">
           Domain: {domainName ?? 'Unavailable'}
         </span>

@@ -16,7 +16,7 @@ interface Props {
 }
 
 const stepButton =
-  'grid size-11 shrink-0 place-items-center text-forest transition-colors hover:bg-sage disabled:pointer-events-none disabled:opacity-40'
+  'grid size-10 shrink-0 place-items-center rounded-full text-forest transition-colors hover:bg-sage disabled:pointer-events-none disabled:opacity-35'
 
 /** Decimal-friendly quantity control: [−] [ 1.5 ] [+] unit. */
 export function QuantityStepper({
@@ -33,8 +33,8 @@ export function QuantityStepper({
     <div className={cn('flex items-center gap-3', className)}>
       <div
         className={cn(
-          'flex overflow-hidden rounded-lg border bg-white shadow-xs',
-          invalid ? 'border-danger' : 'border-line focus-within:border-forest',
+          'flex items-center rounded-full bg-paper p-0.5 ring-1 transition-shadow',
+          invalid ? 'ring-danger' : 'ring-line-strong focus-within:ring-2 focus-within:ring-forest',
         )}
       >
         <button
@@ -53,7 +53,7 @@ export function QuantityStepper({
           aria-label={label}
           aria-invalid={invalid || undefined}
           disabled={disabled}
-          className="h-11 w-20 border-x border-line text-center font-mono text-base [appearance:textfield] disabled:opacity-60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="h-10 w-16 bg-transparent text-center text-base font-semibold text-forest tabular-nums outline-none [appearance:textfield] disabled:opacity-60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           {...inputProps}
         />
         <button

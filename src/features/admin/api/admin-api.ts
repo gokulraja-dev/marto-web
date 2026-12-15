@@ -51,3 +51,8 @@ export async function fetchPublicCounts(): Promise<PublicMarketplaceCounts> {
   ])
   return { products: products.data.total, sellers: sellers.data.length }
 }
+
+// GET /health/db: 200 when the API can reach its database, 503 otherwise. Public, no body needed.
+export async function fetchDatabaseHealth() {
+  return (await api.get<{ status: string; message: string }>('/health/db')).data
+}

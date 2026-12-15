@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { getErrorMessage, getErrorStatus } from '@/lib/errors'
 import { useUpdateProduct } from '../api/use-products'
 import type { Product } from '../types'
-import { ProductStatusBadge } from './product-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 
 function focusLater(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus())
@@ -44,7 +44,7 @@ export function ProductStatusSection({ product }: { product: Product }) {
         <h2 id="product-status" className="text-xl font-semibold text-forest">
           Visibility
         </h2>
-        <ProductStatusBadge active={product.is_active} />
+        <ActiveBadge active={product.is_active} />
       </div>
       <p className="mt-2 text-sm text-ink-muted">
         {product.is_active

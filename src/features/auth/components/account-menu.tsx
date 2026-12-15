@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Bell,
@@ -13,7 +12,12 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
+import { Avatar } from '@/components/ui/avatar'
 import { buttonStyles } from '@/components/ui/button-styles'
+import { DropdownMenu } from '@/components/ui/dropdown-menu'
+import { MenuItem } from '@/components/ui/menu-item'
+import { MenuSeparator } from '@/components/ui/menu-separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
 import { useAuthStore } from '@/stores/auth-store'
 import type { AuthUser } from '@/types/user'
@@ -68,7 +72,7 @@ export function HeaderQuickLinks() {
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-medium transition-colors hover:bg-sage xl:px-3.5',
-              active ? 'bg-sage text-forest' : 'text-forest',
+              active ? 'bg-sage text-forest' : 'text-charcoal',
             )}
           >
             <Icon aria-hidden className="size-5" />
@@ -80,130 +84,80 @@ export function HeaderQuickLinks() {
   )
 }
 
-function SignOut({ className, children }: { className?: string; children: ReactNode }) {
-  const logout = useLogout()
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      disabled={logout.isPending}
-      onClick={() => logout.mutate()}
-      className={className}
-    >
-      {logout.isPending ? (
-        <Loader2 aria-hidden className="size-4 animate-spin" />
-      ) : (
-        <LogOut aria-hidden className="size-4" />
-      )}
-      {children}
-    </button>
-  )
-}
+const ROLE_LABEL = { BUYER: 'Buyer account', SELLER: 'Seller account', ADMIN: 'Administrator' }
 
 /** Desktop account slot: sign in / create account when anonymous, else an account dropdown. */
 export function AccountMenu() {
   const status = useAuthStore((s) => s.status)
   const user = useAuthStore((s) => s.user)
-  const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
-  const { pathname } = useLocation()
+  const logout = useLogout()
 
-  const [lastPath, setLastPath] = useState(pathname)
-  if (pathname !== lastPath) {
-    setLastPath(pathname)
-    setOpen(false)
-  }
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  if (status === 'initializing') {
-    return <span aria-hidden className="block h-10 w-24 animate-pulse rounded-full bg-sage" />
-  }
+  if (status === 'initializing') return <Skeleton className="h-10 w-28 rounded-full" />
 
   if (status === 'anonymous' || !user) {
     return (
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5">
         <Link
           to="/login"
           className="rounded-full px-3.5 py-2 text-sm font-medium text-forest transition-colors hover:bg-sage"
         >
           Sign in
         </Link>
-        <Link to="/register" className={buttonStyles({ size: 'sm' })}>
+        <Link to="/register" className={buttonStyles({ size: 'sm', pill: true })}>
           Create account
         </Link>
       </div>
     )
   }
 
-  const entries = entriesFor(user)
+  const name = `${user.firstname} ${user.lastname}`.trim()
   return (
-    <div ref={root} className="relative">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex h-10 items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-2.5 shadow-xs transition-colors hover:border-forest/40"
-      >
-        <span
-          aria-hidden
-          className="grid size-8 place-items-center rounded-full bg-forest text-sm font-semibold text-lime"
+    <DropdownMenu
+      trigger={(props) => (
+        <button
+          {...props}
+          className="flex h-10 items-center gap-2 rounded-full border border-line bg-paper py-1 pr-2.5 pl-1 shadow-xs transition-colors hover:border-forest/40 aria-expanded:border-forest/50"
         >
-          {user.firstname.charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden max-w-24 truncate text-sm font-medium text-forest lg:block">
-          {user.firstname}
-        </span>
-        <span className="sr-only lg:hidden">Account menu</span>
-        <ChevronDown aria-hidden className="size-4 text-ink-muted" />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-line bg-white p-2 shadow-pop"
-        >
-          <div className="px-3 py-2">
-            <p className="truncate text-sm font-semibold text-forest">
-              {user.firstname} {user.lastname}
-            </p>
-            <p className="truncate text-xs text-ink-muted">{user.email}</p>
-          </div>
-          <div className="my-1 border-t border-line" />
-          {entries.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              role="menuitem"
-              to={to}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-forest hover:bg-sage"
-            >
-              <Icon aria-hidden className="size-4 text-forest/70" /> {label}
-            </Link>
-          ))}
-          <div className="my-1 border-t border-line" />
-          <SignOut className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-forest hover:bg-sage disabled:opacity-60">
-            Sign out
-          </SignOut>
-        </div>
+          <Avatar name={name} size="sm" />
+          <span className="hidden max-w-24 truncate text-sm font-medium text-forest xl:block">
+            {user.firstname}
+          </span>
+          <span className="sr-only xl:hidden">Account menu</span>
+          <ChevronDown aria-hidden className="size-4 text-ink-muted" />
+        </button>
       )}
-    </div>
+    >
+      {(close) => (
+        <>
+          <div className="flex items-center gap-3 px-3 pt-2 pb-3">
+            <Avatar name={name} size="md" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-forest">{name}</p>
+              <p className="truncate text-xs text-ink-muted">{user.email}</p>
+            </div>
+          </div>
+          <p className="eyebrow px-3 pb-1">{ROLE_LABEL[user.role]}</p>
+          {entriesFor(user).map(({ to, label, icon }) => (
+            <MenuItem key={to} to={to} icon={icon} onSelect={close}>
+              {label}
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+          <MenuItem
+            icon={logout.isPending ? Loader2 : LogOut}
+            disabled={logout.isPending}
+            onSelect={() => logout.mutate()}
+          >
+            Sign out
+          </MenuItem>
+        </>
+      )}
+    </DropdownMenu>
   )
 }
 
-/** Phone menu content: sign in/up when anonymous, else the account links and sign out. */
-export function AccountDrawerLinks() {
+/** Phone account sheet content: sign in/up when anonymous, else the account links and sign out. */
+export function AccountDrawerLinks({ onNavigate }: { onNavigate?: () => void }) {
   const status = useAuthStore((s) => s.status)
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
@@ -211,29 +165,40 @@ export function AccountDrawerLinks() {
   if (status !== 'authenticated' || !user) {
     if (status === 'initializing') return null
     return (
-      <div className="grid grid-cols-2 gap-2">
-        <Link to="/login" className={buttonStyles({ variant: 'outline' })}>
-          Sign in
-        </Link>
-        <Link to="/register" className={buttonStyles()}>
-          Create account
-        </Link>
+      <div className="space-y-3">
+        <p className="text-sm text-ink-muted">
+          Sign in to order from sellers, track your orders and message sellers.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/login" onClick={onNavigate} className={buttonStyles({ variant: 'outline' })}>
+            Sign in
+          </Link>
+          <Link to="/register" onClick={onNavigate} className={buttonStyles()}>
+            Create account
+          </Link>
+        </div>
       </div>
     )
   }
+  const name = `${user.firstname} ${user.lastname}`.trim()
   return (
     <div>
-      <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-        Signed in as {user.firstname}
-      </p>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="flex items-center gap-3 rounded-2xl bg-forest p-4 text-ivory">
+        <Avatar name={name} size="lg" tone="lime" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{name}</p>
+          <p className="truncate text-xs text-ivory/70">{user.email}</p>
+        </div>
+      </div>
+      <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
         {entriesFor(user).map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-forest"
+              onClick={onNavigate}
+              className="flex items-center gap-3 px-4 py-3.5 text-[15px] font-medium text-forest hover:bg-mist"
             >
-              <Icon aria-hidden className="size-[18px] text-forest/70" /> {label}
+              <Icon aria-hidden className="size-[18px] text-ink-muted" /> {label}
             </Link>
           </li>
         ))}
@@ -242,7 +207,7 @@ export function AccountDrawerLinks() {
         type="button"
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
-        className={`${buttonStyles({ variant: 'outline' })} mt-3 w-full`}
+        className={cn(buttonStyles({ variant: 'outline' }), 'mt-3 w-full')}
       >
         {logout.isPending ? (
           <Loader2 aria-hidden className="size-4 animate-spin" />

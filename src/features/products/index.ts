@@ -9,3 +9,7 @@ export type {
   ProductList,
   ProductSummary,
 } from './types'
+export { stockInfo } from './stock'
+export type { StockInfo } from './stock'
+export { ProductGrid } from './components/product-grid'
+export { ProductGridSkeleton } from './components/product-grid-skeleton'

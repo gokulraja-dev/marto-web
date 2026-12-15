@@ -9,7 +9,7 @@ import { useAdminDomain, useUpdateDomain } from '../api/use-admin'
 import { DomainForm } from '../components/domain-form'
 import { DomainImagesSection } from '../components/domain-images-section'
 import { DomainStatusAction } from '../components/domain-status-action'
-import { DomainStatusBadge } from '../components/domain-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 import { DomainThumb } from '../components/domain-thumb'
 import { Notice, type NoticeState } from '../components/notice'
 import { toUpdatePayload } from '../schemas'
@@ -74,7 +74,7 @@ export function AdminDomainDetailPage() {
             <h2 className="truncate text-2xl font-semibold tracking-tight text-forest">
               {domain.name}
             </h2>
-            <DomainStatusBadge active={domain.is_active} />
+            <ActiveBadge active={domain.is_active} />
           </div>
           <p className="mt-1 font-mono text-xs text-ink-muted">/{domain.slug}</p>
           <p className="mt-2 text-xs text-ink-muted">

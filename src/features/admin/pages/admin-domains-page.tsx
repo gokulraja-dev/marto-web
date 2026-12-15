@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/date'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useAdminDomains } from '../api/use-admin'
 import { DomainStatusAction } from '../components/domain-status-action'
-import { DomainStatusBadge } from '../components/domain-status-badge'
+import { ActiveBadge } from '@/components/ui/active-badge'
 import { DomainThumb } from '../components/domain-thumb'
 import { Notice, type NoticeState } from '../components/notice'
 import { PageIntro } from '../components/page-intro'
@@ -160,7 +160,7 @@ export function AdminDomainsPage() {
                     <span className="line-clamp-2">{d.description || '—'}</span>
                   </td>
                   <td className="mt-3 block md:mt-0 md:px-4 md:py-4">
-                    <DomainStatusBadge active={d.is_active} />
+                    <ActiveBadge active={d.is_active} />
                   </td>
                   <td className="hidden whitespace-nowrap px-4 py-4 text-ink-muted xl:table-cell">
                     {formatDate(d.updated_at)}

@@ -5,6 +5,7 @@ import { useOrder } from '@/features/orders'
 import { isNotFound, getErrorMessage } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth-store'
 import { useMarkRead, useMessages, useSendMessage } from '../api/use-conversations'
+import { useBuyerSkin } from '../skin'
 import { useTabVisible } from '../use-tab-visible'
 import { MessageComposer } from './message-composer'
 import { MessageList } from './message-list'
@@ -30,6 +31,7 @@ export function Thread({ orderId }: { orderId: number }) {
   const send = useSendMessage(orderId)
   const markRead = useMarkRead(orderId)
   const visible = useTabVisible()
+  const buyer = useBuyerSkin()
   // Ids already offered to PATCH /read, so the same unread messages are never re-sent.
   const attempted = useRef(new Set<number>())
 
@@ -76,7 +78,13 @@ export function Thread({ orderId }: { orderId: number }) {
     <div className="flex h-full min-h-0 flex-col">
       <ThreadHeader orderId={orderId} order={order} />
       {order && CLOSED.has(order.status) && (
-        <p className="border-b border-line bg-sage/40 px-4 py-2 text-sm text-ink-muted sm:px-6">
+        <p
+          className={
+            buyer
+              ? 'border-b border-line bg-mist px-4 py-2 text-xs text-ink-muted sm:px-6'
+              : 'border-b border-line bg-sage/40 px-4 py-2 text-sm text-ink-muted sm:px-6'
+          }
+        >
           This order is {order.status.toLowerCase()}. You can still send messages here.
         </p>
       )}
@@ -95,10 +103,20 @@ export function Thread({ orderId }: { orderId: number }) {
           </EmptyState>
         </div>
       ) : messages.length === 0 ? (
-        <div className="grid flex-1 place-items-center px-6 text-center">
+        <div
+          className={
+            buyer
+              ? 'grid flex-1 place-items-center bg-canvas px-6 text-center'
+              : 'grid flex-1 place-items-center px-6 text-center'
+          }
+        >
           <div>
             <p className="font-medium text-forest">No messages yet</p>
-            <p className="mt-1 text-sm text-ink-muted">Say hello to start the conversation.</p>
+            <p className="mt-1 text-sm text-ink-muted">
+              {buyer
+                ? 'Say hello: ask about quantities, delivery or payment.'
+                : 'Say hello to start the conversation.'}
+            </p>
           </div>
         </div>
       ) : (

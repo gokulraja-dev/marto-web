@@ -1,12 +1,15 @@
 import { useEffect } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { AccountDrawerLinks, AccountMenu, HeaderQuickLinks } from '@/features/auth'
+import { AccountMenu, HeaderQuickLinks } from '@/features/auth'
 import { CartLink } from '@/features/cart'
 import { NotificationBell } from '@/features/notifications'
+import { DomainMenu, HeaderSearch } from '@/features/storefront'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
+import { SkipLink } from '@/components/layout/skip-link'
+import { BuyerTabBar } from './buyer-tab-bar'
 
-/** Public/buyer shell. Seller and admin dashboards will get their own layouts beside this one. */
+/** Buyer/public shell: editorial header, footer and a phone tab bar. Seller and admin have their own. */
 export function RootLayout() {
   const { hash, key } = useLocation()
 
@@ -16,14 +19,11 @@ export function RootLayout() {
   }, [hash, key])
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-forest focus:px-4 focus:py-2 focus:text-ivory"
-      >
-        Skip to content
-      </a>
+    <div className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <SkipLink />
       <SiteHeader
+        search={(id) => <HeaderSearch id={id} />}
+        domainMenu={<DomainMenu />}
         quickLinks={<HeaderQuickLinks />}
         utilities={
           <>
@@ -32,12 +32,12 @@ export function RootLayout() {
           </>
         }
         account={<AccountMenu />}
-        drawer={<AccountDrawerLinks />}
       />
       <main id="main" className="flex-1">
         <Outlet />
       </main>
       <SiteFooter />
+      <BuyerTabBar />
       <ScrollRestoration />
     </div>
   )

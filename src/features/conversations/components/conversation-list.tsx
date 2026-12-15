@@ -1,17 +1,27 @@
 import { Link } from 'react-router-dom'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { EmptyState } from '@/components/ui/empty-state'
+import { ErrorState } from '@/components/ui/error-state'
 import { useSellerNames } from '@/features/orders'
 import { getErrorMessage } from '@/lib/errors'
 import { useAuthStore } from '@/stores/auth-store'
 import { useConversationOrders, useConversations } from '../api/use-conversations'
+import { useBuyerSkin } from '../skin'
 import { ConversationRow } from './conversation-row'
 
 function Skeleton() {
+  const buyer = useBuyerSkin()
   return (
-    <div aria-hidden className="space-y-px">
+    <div aria-hidden className={buyer ? 'space-y-2 p-3' : 'space-y-px'}>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-lg bg-sage/60" />
+        <div
+          key={i}
+          className={
+            buyer
+              ? 'h-20 animate-pulse rounded-2xl bg-sage/60'
+              : 'h-24 animate-pulse rounded-lg bg-sage/60'
+          }
+        />
       ))}
     </div>
   )
@@ -24,11 +34,25 @@ function Skeleton() {
  */
 export function ConversationList({ activeOrderId }: { activeOrderId: number | undefined }) {
   const role = useAuthStore((s) => s.user?.role)
-  const { data, isPending, isError, error, refetch } = useConversations()
+  const { data, isPending, isError, error, refetch, isFetching } = useConversations()
   const { ordersById, loading: ordersLoading } = useConversationOrders()
   const sellers = useSellerNames()
+  const buyer = useBuyerSkin()
 
   if (isPending) return <Skeleton />
+  if (isError && buyer) {
+    return (
+      <ErrorState
+        className="m-3"
+        size="compact"
+        title="Couldn’t load conversations"
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      >
+        {getErrorMessage(error)}
+      </ErrorState>
+    )
+  }
   if (isError) {
     return (
       <div className="p-4">
@@ -39,6 +63,23 @@ export function ConversationList({ activeOrderId }: { activeOrderId: number | un
           </button>
         </EmptyState>
       </div>
+    )
+  }
+  if (data.length === 0 && buyer) {
+    return (
+      <EmptyState
+        className="m-3"
+        size="compact"
+        illustration="chat"
+        title="No conversations yet"
+        action={
+          <Link to="/account/orders" className={buttonStyles({ variant: 'primary', size: 'sm' })}>
+            My orders
+          </Link>
+        }
+      >
+        Every order you place opens a conversation with its seller.
+      </EmptyState>
     )
   }
   if (data.length === 0) {
@@ -66,7 +107,7 @@ export function ConversationList({ activeOrderId }: { activeOrderId: number | un
   }
 
   return (
-    <ul aria-label="Conversations">
+    <ul aria-label="Conversations" className={buyer ? 'space-y-1 p-2 sm:p-3' : undefined}>
       {data.map((c) => {
         const order = ordersById.get(c.order_id)
         const isBuyer = role === 'BUYER'
@@ -79,6 +120,7 @@ export function ConversationList({ activeOrderId }: { activeOrderId: number | un
               isBuyer && order ? sellers.nameFor(order.seller_id) : isBuyer ? 'Seller' : 'Buyer'
             }
             participantLoading={isBuyer && !!order && sellers.loading}
+            avatarSrc={isBuyer && order ? sellers.sellerFor(order.seller_id)?.logo_url : undefined}
             active={c.order_id === activeOrderId}
           />
         )

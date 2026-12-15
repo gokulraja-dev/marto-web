@@ -1,12 +1,18 @@
 import { useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Building2, Home, Loader2, MapPin, Pencil, Phone, Star, Trash2 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { cn } from '@/lib/cn'
 import { getErrorMessage, getErrorStatus } from '@/lib/errors'
 import { useDeleteAddress, useSetDefaultAddress } from '../api/use-addresses'
 import type { Address } from '../types'
-import { DeleteAddressConfirm } from './delete-address-confirm'
 
-const TYPE_LABEL = { HOME: 'Home', OFFICE: 'Office', OTHER: 'Other' } as const
+const TYPE = {
+  HOME: { label: 'Home', icon: Home },
+  OFFICE: { label: 'Office', icon: Building2 },
+  OTHER: { label: 'Other', icon: MapPin },
+} as const
 
 interface Props {
   address: Address
@@ -28,11 +34,13 @@ export function AddressCard({ address: a, editDisabled, onEdit, notify }: Props)
       busyRef.current = false
       notify('Address deleted.', 'success')
     },
-    onError: (e) =>
+    onError: (e) => {
+      setConfirming(false)
       notify(
         stale(e) ? 'This address was already deleted. The list was refreshed.' : getErrorMessage(e),
         'error',
-      ),
+      )
+    },
   })
   const makeDefault = useSetDefaultAddress({
     onSuccess: () => {
@@ -46,6 +54,7 @@ export function AddressCard({ address: a, editDisabled, onEdit, notify }: Props)
       ),
   })
   const busy = remove.isPending || makeDefault.isPending
+  const { label, icon: Icon } = TYPE[a.address_type]
 
   function run(fn: () => void) {
     if (busyRef.current) return
@@ -54,20 +63,40 @@ export function AddressCard({ address: a, editDisabled, onEdit, notify }: Props)
   }
 
   return (
-    <li className="min-w-0 surface p-5 sm:p-6" aria-busy={busy} data-testid="address-card">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-          {TYPE_LABEL[a.address_type]}
+    <li
+      className={cn(
+        'flex min-w-0 flex-col rounded-3xl bg-paper p-5 transition sm:p-6',
+        a.is_default ? 'shadow-lift ring-2 ring-forest' : 'shadow-card ring-1 ring-line',
+      )}
+      aria-busy={busy}
+      data-testid="address-card"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2.5">
+          <span
+            className={cn(
+              'grid size-10 place-items-center rounded-2xl',
+              a.is_default ? 'bg-forest text-lime' : 'bg-mist text-forest',
+            )}
+          >
+            <Icon aria-hidden className="size-5" />
+          </span>
+          <span className="font-semibold text-forest">{label}</span>
         </span>
         {a.is_default && (
-          <span className="bg-lime px-2 py-0.5 font-mono text-xs uppercase tracking-widest text-forest">
+          <Badge tone="lime" dot>
             Default
-          </span>
+          </Badge>
         )}
       </div>
-      <p className="mt-3 [overflow-wrap:anywhere] text-lg font-medium text-forest">{a.full_name}</p>
-      <p className="mt-0.5 [overflow-wrap:anywhere] font-mono text-sm text-ink-muted">{a.phone}</p>
-      <address className="mt-3 [overflow-wrap:anywhere] text-sm not-italic leading-relaxed text-charcoal">
+
+      <p className="mt-5 text-lg font-semibold text-forest [overflow-wrap:anywhere]">
+        {a.full_name}
+      </p>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-muted tabular-nums [overflow-wrap:anywhere]">
+        <Phone aria-hidden className="size-3.5 shrink-0 text-ink-subtle" /> {a.phone}
+      </p>
+      <address className="mt-3 mb-5 text-sm leading-relaxed text-charcoal not-italic [overflow-wrap:anywhere]">
         {a.address_line_1}
         <br />
         {a.address_line_2 && (
@@ -87,39 +116,56 @@ export function AddressCard({ address: a, editDisabled, onEdit, notify }: Props)
         )}
       </address>
 
-      {confirming ? (
-        <DeleteAddressConfirm
-          pending={remove.isPending}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => run(() => remove.mutate(a.id))}
-        />
-      ) : (
-        <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <Button
+          id={`edit-address-${a.id}`}
+          variant="secondary"
+          size="sm"
+          disabled={busy || editDisabled}
+          onClick={onEdit}
+        >
+          <Pencil aria-hidden className="size-3.5" /> Edit
+        </Button>
+        {!a.is_default && (
           <Button
-            id={`edit-address-${a.id}`}
             variant="outline"
             size="sm"
-            disabled={busy || editDisabled}
-            onClick={onEdit}
+            disabled={busy}
+            onClick={() => run(() => makeDefault.mutate(a.id))}
           >
-            Edit
+            {makeDefault.isPending ? (
+              <Loader2 aria-hidden className="size-3.5 animate-spin" />
+            ) : (
+              <Star aria-hidden className="size-3.5" />
+            )}
+            Make default
           </Button>
-          {!a.is_default && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              onClick={() => run(() => makeDefault.mutate(a.id))}
-            >
-              {makeDefault.isPending && <Loader2 aria-hidden className="size-4 animate-spin" />}
-              Make default
-            </Button>
-          )}
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(true)}>
-            Delete
-          </Button>
-        </div>
-      )}
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => setConfirming(true)}
+          aria-label={`Delete address for ${a.full_name}`}
+          className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-danger transition-colors hover:bg-danger-soft disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Trash2 aria-hidden className="size-3.5" /> Delete
+        </button>
+      </div>
+
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => run(() => remove.mutate(a.id))}
+        title="Delete this address?"
+        description={
+          <>
+            {a.full_name}, {a.address_line_1}, {a.city}. Past orders keep their own copy of the
+            delivery details.
+          </>
+        }
+        confirmLabel="Delete address"
+        pending={remove.isPending}
+      />
     </li>
   )
 }

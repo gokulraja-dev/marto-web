@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Loader2, Trash2 } from 'lucide-react'
+import { PatternArt } from '@/components/illustrations/pattern-art'
 import { Photo } from '@/components/ui/photo'
+import { stockInfo } from '@/features/products'
+import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { formatPrice, formatQuantity, roundQuantity } from '@/lib/format'
 import { useRemoveCartItem, useUpdateCartItem } from '../api/use-cart'
@@ -61,105 +64,124 @@ export function CartItemRow({ item }: { item: CartItem }) {
     commit(String(next))
   }
 
+  // Same availability wording as product cards; nothing is said when stock isn't tracked.
+  const stock = stockInfo(item.available_stock, min, item.unit)
+
   return (
-    <li className="py-6">
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[6rem_1fr_auto]">
-        <Photo
-          src={item.product_image}
-          alt=""
-          className="size-20 sm:size-24"
-          fallback={
-            <span className="font-mono text-[10px] uppercase tracking-widest text-forest/40">
-              No photo
-            </span>
-          }
-        />
+    <li className="py-5 sm:py-6">
+      <div className="flex gap-4 sm:gap-5">
+        <Link
+          to={`/products/${item.product_id}`}
+          tabIndex={-1}
+          aria-hidden
+          className="group block shrink-0"
+        >
+          <Photo
+            src={item.product_image}
+            alt=""
+            radius="rounded-2xl"
+            className="size-20 ring-1 ring-line/60 ring-inset sm:size-28"
+            fallback={<PatternArt seed={`product-${item.product_id}`} />}
+          />
+        </Link>
 
-        <div className="min-w-0">
-          <h3 className="text-lg font-medium leading-snug text-forest">
-            <Link
-              to={`/products/${item.product_id}`}
-              className="rounded-md hover:underline hover:underline-offset-4"
-            >
-              {item.product_name}
-            </Link>
-          </h3>
-          <p className="mt-1 font-mono text-sm text-ink-muted">
-            {item.unit_price === null ? (
-              'Price on request'
-            ) : (
-              <>
-                {formatPrice(item.unit_price)} / {item.unit}
-              </>
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <h3 className="font-semibold leading-snug text-forest [overflow-wrap:anywhere]">
+              <Link
+                to={`/products/${item.product_id}`}
+                className="rounded-sm hover:underline hover:underline-offset-4"
+              >
+                {item.product_name}
+              </Link>
+            </h3>
+            <p className="mt-1 text-sm text-ink-muted">
+              {item.unit_price === null ? (
+                'Price on request'
+              ) : (
+                <>
+                  <span className="font-medium text-charcoal tabular-nums">
+                    {formatPrice(item.unit_price)}
+                  </span>{' '}
+                  / {item.unit}
+                </>
+              )}
+              <span aria-hidden> · </span>
+              Min. {formatQuantity(min)} {item.unit}
+            </p>
+            {stock && stock.tone !== 'success' && (
+              <p
+                className={cn(
+                  'mt-1 text-xs font-medium',
+                  stock.tone === 'danger' ? 'text-danger' : 'text-warning',
+                )}
+              >
+                {stock.label}
+              </p>
             )}
-          </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            Min {formatQuantity(min)} {item.unit}
-            {item.available_stock !== null &&
-              ` · ${formatQuantity(item.available_stock)} ${item.unit} available`}
-          </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <QuantityStepper
-              label={`quantity of ${item.product_name}`}
-              unit={item.unit}
-              disabled={busy}
-              invalid={!!error}
-              minusDisabled={Number(draft) <= min}
-              onStep={stepBy}
-              inputProps={{
-                value: draft,
-                onChange: (e) => {
-                  setDraft(e.target.value)
-                  setLocalError(undefined)
-                  update.reset()
-                },
-                onBlur: () => commit(draft),
-                onKeyDown: (e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    commit(draft)
-                  }
-                },
-              }}
-            />
-            {busy && (
-              <Loader2
-                aria-label="Saving"
-                role="status"
-                className="size-4 animate-spin text-ink-muted"
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <QuantityStepper
+                label={`quantity of ${item.product_name}`}
+                unit={item.unit}
+                disabled={busy}
+                invalid={!!error}
+                minusDisabled={Number(draft) <= min}
+                onStep={stepBy}
+                inputProps={{
+                  value: draft,
+                  onChange: (e) => {
+                    setDraft(e.target.value)
+                    setLocalError(undefined)
+                    update.reset()
+                  },
+                  onBlur: () => commit(draft),
+                  onKeyDown: (e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      commit(draft)
+                    }
+                  },
+                }}
               />
-            )}
+              {busy && (
+                <Loader2
+                  aria-label="Saving"
+                  role="status"
+                  className="size-4 animate-spin text-ink-muted"
+                />
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-end justify-between gap-4 sm:flex-col sm:items-end sm:justify-between">
-          <p className="font-mono text-lg font-medium text-forest">
-            {item.line_total === null ? (
-              <span className="text-sm">Price on request</span>
-            ) : (
-              formatPrice(item.line_total)
-            )}
-          </p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (saving.current) return
-              saving.current = true
-              remove.mutate(item.id, { onSettled: () => (saving.current = false) })
-            }}
-            aria-label={`Remove ${item.product_name} from cart`}
-            className="inline-flex items-center gap-1.5 rounded-md text-sm text-ink-muted transition-colors hover:text-danger disabled:pointer-events-none disabled:opacity-50"
-          >
-            <Trash2 aria-hidden className="size-4" />
-            Remove
-          </button>
+          <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-between">
+            <p className="text-lg font-semibold text-forest tabular-nums">
+              {item.line_total === null ? (
+                <span className="text-sm font-medium">Price on request</span>
+              ) : (
+                formatPrice(item.line_total)
+              )}
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (saving.current) return
+                saving.current = true
+                remove.mutate(item.id, { onSettled: () => (saving.current = false) })
+              }}
+              aria-label={`Remove ${item.product_name} from cart`}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:pointer-events-none disabled:opacity-50"
+            >
+              <Trash2 aria-hidden className="size-4" />
+              Remove
+            </button>
+          </div>
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 text-sm text-danger sm:pl-30">
+        <p role="alert" className="mt-3 text-sm text-danger sm:pl-33">
           {error}
         </p>
       )}

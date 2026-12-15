@@ -1,243 +1,186 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router-dom'
-import {
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Loader2,
-  LogOut,
-  Menu,
-  UserRound,
-  X,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { ChevronsUpDown, ExternalLink, LogOut, Menu, ShieldCheck, UserRound } from 'lucide-react'
+import { Avatar } from '@/components/ui/avatar'
+import { Breadcrumbs } from '@/components/ui/breadcrumbs'
+import { buttonStyles } from '@/components/ui/button-styles'
+import { FlushContainerContext } from '@/components/ui/container-context'
+import { Dialog } from '@/components/ui/dialog'
+import { DropdownMenu } from '@/components/ui/dropdown-menu'
+import { IconButton } from '@/components/ui/icon-button'
 import { Logo } from '@/components/ui/logo'
-import { AdminNav } from '@/features/admin'
+import { MenuItem } from '@/components/ui/menu-item'
+import { MenuSeparator } from '@/components/ui/menu-separator'
+import { SkipLink } from '@/components/layout/skip-link'
+import { AdminNav, SystemStatus } from '@/features/admin'
 import { useLogout } from '@/features/auth'
-import { cn } from '@/lib/cn'
+import { useRouteHandle, type RouteHandle } from '@/lib/route-handle'
 import { useAuthStore } from '@/stores/auth-store'
 
-export interface AdminRouteHandle {
-  title: string
-  /** Ancestors shown before the title in the breadcrumb trail. */
-  crumbs?: { label: string; to: string }[]
+/** Kept for existing imports; admin routes use the shared route handle. */
+export type AdminRouteHandle = RouteHandle
+
+function AdminIdentity({ onNavigate }: { onNavigate?: () => void }) {
+  const user = useAuthStore((s) => s.user)
+  const logout = useLogout()
+  if (!user) return null
+  const name = `${user.firstname} ${user.lastname}`.trim()
+  return (
+    <DropdownMenu
+      side="top"
+      align="start"
+      className="w-[14.5rem]"
+      trigger={(props) => (
+        <button
+          {...props}
+          className="flex w-full items-center gap-3 rounded-2xl bg-ivory/[0.05] p-2.5 text-left ring-1 ring-ivory/10 transition hover:bg-ivory/[0.09] aria-expanded:bg-ivory/[0.09]"
+        >
+          <Avatar name={name} size="sm" tone="lime" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium text-ivory">{name}</span>
+            <span className="block truncate text-xs text-ivory/55">Administrator</span>
+          </span>
+          <ChevronsUpDown aria-hidden className="size-4 text-ivory/45" />
+        </button>
+      )}
+    >
+      {(close) => (
+        <>
+          <div className="px-3 pt-2 pb-2">
+            <p className="truncate text-sm font-semibold text-forest">{name}</p>
+            <p className="truncate text-xs text-ink-muted">{user.email}</p>
+          </div>
+          <MenuSeparator />
+          <MenuItem
+            to="/admin/account"
+            icon={UserRound}
+            onSelect={() => {
+              close()
+              onNavigate?.()
+            }}
+          >
+            Account
+          </MenuItem>
+          <MenuItem to="/" icon={ExternalLink} onSelect={close}>
+            View storefront
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={LogOut} disabled={logout.isPending} onSelect={() => logout.mutate()}>
+            Sign out
+          </MenuItem>
+        </>
+      )}
+    </DropdownMenu>
+  )
 }
 
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
-  const logout = useLogout()
   return (
-    <div className="flex h-full flex-col gap-6 p-5">
-      <div className="flex items-center justify-between">
-        <Logo tone="light" />
-      </div>
-      <p className="-mb-3 font-mono text-[11px] uppercase tracking-widest text-ivory/50">
-        Administration
-      </p>
-      <AdminNav onNavigate={onNavigate} />
-      <div className="mt-auto space-y-1 border-t border-ivory/10 pt-4">
-        <Link
-          to="/"
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ivory/70 transition-colors hover:bg-ivory/5 hover:text-ivory"
-        >
-          <ExternalLink aria-hidden className="size-[18px]" /> View storefront
-        </Link>
-        <button
-          type="button"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ivory/70 transition-colors hover:bg-ivory/5 hover:text-ivory disabled:opacity-60"
-        >
-          {logout.isPending ? (
-            <Loader2 aria-hidden className="size-[18px] animate-spin" />
-          ) : (
-            <LogOut aria-hidden className="size-[18px]" />
-          )}
-          Sign out
-        </button>
-      </div>
-    </div>
-  )
-}
+    <div className="relative flex h-full flex-col overflow-hidden px-4 py-5">
+      {/* Control-room texture: faint grid and a lime glow. Decorative. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgb(247_246_240/0.05)_1px,transparent_1px),linear-gradient(90deg,rgb(247_246_240/0.05)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 -left-16 size-64 rounded-full bg-lime/10 blur-3xl"
+      />
 
-function AdminAccountMenu() {
-  const user = useAuthStore((s) => s.user)
-  const logout = useLogout()
-  const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  if (!user) return null
-  return (
-    <div ref={root} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2.5 rounded-full border border-line bg-white py-1 pl-1 pr-3 shadow-xs transition-colors hover:border-forest/40"
+      <div
+        className={
+          onNavigate
+            ? 'relative flex items-center justify-between pr-11 pl-1'
+            : 'relative flex items-center justify-between px-1'
+        }
       >
-        <span
-          aria-hidden
-          className="grid size-8 place-items-center rounded-full bg-forest text-sm font-semibold text-lime"
-        >
-          {user.firstname.charAt(0).toUpperCase()}
+        <Logo tone="light" />
+        <span className="flex items-center gap-1 rounded-full bg-ivory/[0.08] px-2 py-1 font-mono text-[10px] tracking-widest text-lime uppercase ring-1 ring-ivory/10">
+          <ShieldCheck aria-hidden className="size-3" /> Admin
         </span>
-        <span className="hidden text-left leading-tight sm:block">
-          <span className="block text-sm font-medium text-forest">{user.firstname}</span>
-          <span className="block text-[11px] text-ink-muted">Administrator</span>
-        </span>
-        <span className="sr-only sm:hidden">Account menu</span>
-        <ChevronDown aria-hidden className="size-4 text-ink-muted" />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-white p-2 shadow-pop"
-        >
-          <div className="px-3 py-2">
-            <p className="truncate text-sm font-medium text-forest">
-              {user.firstname} {user.lastname}
-            </p>
-            <p className="truncate text-xs text-ink-muted">{user.email}</p>
-          </div>
-          <Link
-            role="menuitem"
-            to="/admin/account"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-forest hover:bg-sage"
-          >
-            <UserRound aria-hidden className="size-4" /> Account
-          </Link>
-          <button
-            role="menuitem"
-            type="button"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-forest hover:bg-sage disabled:opacity-60"
-          >
-            <LogOut aria-hidden className="size-4" /> Sign out
-          </button>
-        </div>
-      )}
+      </div>
+      <p className="relative mt-6 px-3 text-[13px] leading-snug text-ivory/55">
+        Marketplace control centre
+      </p>
+      <div className="relative mt-6 flex-1 overflow-y-auto">
+        <AdminNav onNavigate={onNavigate} />
+      </div>
+      <div className="relative space-y-3 pt-4">
+        <AdminIdentity onNavigate={onNavigate} />
+      </div>
     </div>
   )
 }
 
-/** Admin shell: dark sidebar + header with breadcrumbs. Rendered inside the ADMIN guard. */
+/** Admin control centre: dark sidebar, status-aware header with breadcrumbs. ADMIN guard only. */
 export function AdminLayout() {
-  const matches = useMatches()
   const location = useLocation()
+  const page = useRouteHandle()
   const [drawer, setDrawer] = useState(false)
-  const handle = [...matches].reverse().find((m) => m.handle)?.handle as
-    AdminRouteHandle | undefined
-  const title = handle?.title ?? 'Admin'
-  const crumbs = [{ label: 'Admin', to: '/admin' }, ...(handle?.crumbs ?? [])]
   const [lastPath, setLastPath] = useState(location.pathname)
   if (lastPath !== location.pathname) {
     setLastPath(location.pathname)
     setDrawer(false)
   }
-
-  useEffect(() => {
-    if (!drawer) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false)
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [drawer])
+  const title = page?.title ?? 'Admin'
+  const crumbs = [{ label: 'Admin', to: '/admin' }, ...(page?.crumbs ?? []), { label: title }]
 
   return (
-    <div className="min-h-dvh lg:pl-64">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-forest focus:px-4 focus:py-2 focus:text-ivory"
-      >
-        Skip to content
-      </a>
-
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-forest lg:block">
+    <div className="min-h-dvh bg-mist lg:pl-[16.5rem]">
+      <SkipLink />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[16.5rem] bg-forest-950 lg:block">
         <SidebarBody />
       </aside>
-
-      <div
-        className={cn('fixed inset-0 z-50 lg:hidden', !drawer && 'pointer-events-none')}
-        aria-hidden={!drawer}
+      <Dialog
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        title="Admin navigation"
+        hideTitle
+        placement="left"
+        tone="dark"
       >
-        <div
-          onClick={() => setDrawer(false)}
-          className={cn(
-            'absolute inset-0 bg-charcoal/50 transition-opacity',
-            drawer ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-        <aside
-          aria-label="Admin navigation"
-          className={cn(
-            'absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-forest shadow-pop transition-transform duration-200',
-            drawer ? 'translate-x-0' : '-translate-x-full',
-          )}
-        >
-          <button
-            type="button"
-            aria-label="Close menu"
-            tabIndex={drawer ? 0 : -1}
-            onClick={() => setDrawer(false)}
-            className="absolute right-3 top-5 grid size-9 place-items-center rounded-lg text-ivory/80 hover:bg-ivory/10"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-          {drawer && <SidebarBody onNavigate={() => setDrawer(false)} />}
-        </aside>
-      </div>
+        <SidebarBody onNavigate={() => setDrawer(false)} />
+      </Dialog>
 
-      <header className="sticky top-0 z-20 border-b border-line/70 bg-ivory/85 backdrop-blur-md">
-        <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <button
-            type="button"
-            aria-label="Open menu"
-            aria-expanded={drawer}
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur-xl">
+        <div className="flex h-[4.5rem] items-center gap-3 px-4 sm:px-6 lg:px-10">
+          <IconButton
+            label="Open navigation"
+            variant="outline"
+            size="sm"
             onClick={() => setDrawer(true)}
-            className="grid size-10 place-items-center rounded-lg border border-line bg-white text-forest lg:hidden"
+            className="lg:hidden"
+            aria-expanded={drawer}
           >
             <Menu aria-hidden className="size-5" />
-          </button>
+          </IconButton>
           <div className="min-w-0 flex-1">
-            <nav aria-label="Breadcrumb" className="hidden sm:block">
-              <ol className="flex items-center gap-1.5 text-xs text-ink-muted">
-                {crumbs.map((c) => (
-                  <li key={c.to} className="flex items-center gap-1.5">
-                    <Link to={c.to} className="hover:text-forest hover:underline">
-                      {c.label}
-                    </Link>
-                    <ChevronRight aria-hidden className="size-3" />
-                  </li>
-                ))}
-                <li aria-current="page" className="font-medium text-forest">
-                  {title}
-                </li>
-              </ol>
-            </nav>
-            <h1 className="truncate text-lg font-semibold leading-tight text-forest sm:text-xl">
+            <Breadcrumbs items={crumbs} className="hidden sm:block" />
+            <h1 className="truncate text-lg font-semibold tracking-tight text-forest sm:mt-0.5 sm:text-xl">
               {title}
             </h1>
           </div>
-          <AdminAccountMenu />
+          <div className="hidden md:block">
+            <SystemStatus />
+          </div>
+          <div className="hidden xl:block">
+            <Link to="/" className={buttonStyles({ variant: 'outline', size: 'sm', pill: true })}>
+              <ExternalLink aria-hidden className="size-4" /> Storefront
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-[100rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <Outlet />
+      <main
+        id="main"
+        className="mx-auto w-full max-w-[100rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
+      >
+        <div className="mb-5 md:hidden">
+          <SystemStatus />
+        </div>
+        <FlushContainerContext value={true}>
+          <Outlet />
+        </FlushContainerContext>
       </main>
       <ScrollRestoration />
     </div>

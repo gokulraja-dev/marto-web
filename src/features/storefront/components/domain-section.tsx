@@ -1,7 +1,11 @@
-import { motion } from 'motion/react'
+import { useState } from 'react'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { PatternArt } from '@/components/illustrations/pattern-art'
 import { Container } from '@/components/ui/container'
+import { ErrorState } from '@/components/ui/error-state'
 import { Photo } from '@/components/ui/photo'
 import { SectionHeading } from '@/components/ui/section-heading'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
 import { DomainIcon } from '../domain-icon'
 import { useDomains } from '../api/discovery'
@@ -12,117 +16,183 @@ interface Props {
   onSelect: (domainId: number | undefined) => void
 }
 
-/** Tile artwork for a domain without a photo: a monogram watermark with an icon medallion. */
-function DomainBadge({ name, selected }: { name: string; selected: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        'relative grid size-full place-items-center overflow-hidden',
-        selected ? 'bg-forest-700' : 'bg-gradient-to-br from-sage to-sage/40',
-      )}
-    >
-      <span
-        className={cn(
-          'absolute -bottom-6 -right-2 select-none text-[8rem] font-semibold leading-none',
-          selected ? 'text-ivory/[0.06]' : 'text-forest/[0.07]',
-        )}
-      >
-        {name.charAt(0).toUpperCase()}
-      </span>
-      <span
-        className={cn(
-          'relative grid size-14 place-items-center rounded-2xl shadow-card transition-transform duration-300 ease-out-soft group-hover:scale-105',
-          selected ? 'bg-lime text-forest' : 'bg-white text-forest',
-        )}
-      >
-        <DomainIcon name={name} className="size-7" />
-      </span>
-    </div>
-  )
-}
+// Bento rhythm for the first tiles on wide screens: one feature tile, then a mix.
+const SPANS = [
+  'lg:col-span-2 lg:row-span-2',
+  'lg:col-span-1 lg:row-span-1',
+  'lg:col-span-1 lg:row-span-1',
+  'lg:col-span-1 lg:row-span-2',
+  'lg:col-span-1 lg:row-span-1',
+  'lg:col-span-2 lg:row-span-1',
+  'lg:col-span-1 lg:row-span-1',
+]
+const FEATURED = SPANS.length
 
 function DomainTile({
   domain,
   selected,
-  onClick,
+  feature,
+  className,
+  onSelect,
 }: {
   domain: Domain
   selected: boolean
-  onClick: () => void
+  feature?: boolean
+  className?: string
+  onSelect: () => void
 }) {
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-2xl border text-left shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift',
-        selected
-          ? 'border-forest bg-forest text-ivory'
-          : 'border-line bg-white hover:border-forest/40',
+        'group relative isolate block min-h-44 overflow-hidden rounded-3xl text-left shadow-card transition duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift',
+        selected && 'ring-4 ring-lime ring-offset-2 ring-offset-canvas',
+        className,
       )}
     >
-      <Photo
-        src={domain.primary_image}
-        alt={`${domain.name} domain`}
-        className="aspect-[4/3] w-full rounded-none"
-        fallback={<DomainBadge name={domain.name} selected={selected} />}
+      {/* Wrapped: Photo carries its own `relative`, which cn() would not override. */}
+      <span aria-hidden className="absolute inset-0 -z-10">
+        <Photo
+          src={domain.primary_image}
+          alt=""
+          className="size-full"
+          fallback={<PatternArt seed={domain.slug} />}
+        />
+      </span>
+      <span
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/85 via-forest-950/25 to-transparent"
       />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-base font-semibold leading-snug">{domain.name}</h3>
-        {domain.description && (
-          <p className={cn('line-clamp-2 text-sm', selected ? 'text-ivory/70' : 'text-ink-muted')}>
-            {domain.description}
-          </p>
-        )}
-      </div>
+      <span className="flex h-full flex-col justify-between p-5 sm:p-6">
+        <span className="flex items-start justify-between">
+          <span className="grid size-10 place-items-center rounded-xl bg-paper/90 text-forest shadow-card backdrop-blur">
+            <DomainIcon name={domain.name} className="size-5" />
+          </span>
+          <span className="grid size-9 place-items-center rounded-full bg-lime text-forest opacity-0 transition duration-300 group-hover:opacity-100">
+            <ArrowUpRight aria-hidden className="size-4" />
+          </span>
+        </span>
+        <span className="mt-4 block">
+          <span
+            className={cn(
+              'block font-semibold text-ivory',
+              feature ? 'text-2xl sm:text-3xl' : 'text-lg',
+            )}
+          >
+            {domain.name}
+          </span>
+          {domain.description && (
+            <span
+              className={cn(
+                // No `block` here: it would override line-clamp's display.
+                'mt-1 text-sm text-ivory/75',
+                feature ? 'line-clamp-2 max-w-sm' : 'line-clamp-2',
+              )}
+            >
+              {domain.description}
+            </span>
+          )}
+          {selected && (
+            <span className="mt-3 inline-flex rounded-full bg-lime px-2.5 py-1 text-xs font-medium text-forest">
+              Filtering by this domain
+            </span>
+          )}
+        </span>
+      </span>
     </button>
   )
 }
 
+/** "Shop by domain" bento mosaic. Selecting a domain filters the catalogue below. */
 export function DomainSection({ selectedId, onSelect }: Props) {
-  const { data, isPending, isError, refetch } = useDomains()
+  const domains = useDomains()
+  const [showAll, setShowAll] = useState(false)
+  const list = domains.data ?? []
+  const featured = list.slice(0, FEATURED)
+  const rest = list.slice(FEATURED)
 
   return (
-    <section id="domains" aria-labelledby="domains-title" className="mt-24 scroll-mt-28 sm:mt-32">
+    <section id="domains" aria-labelledby="domains-title" className="scroll-mt-32 py-16 sm:py-24">
       <Container>
         <SectionHeading
           id="domains-title"
           eyebrow="Shop by domain"
-          title="Every kind of supplier, one place"
-        />
+          title="Everything, sorted by what it is"
+        >
+          {list.length > 0 && (
+            <p className="text-sm text-ink-muted">
+              {list.length} {list.length === 1 ? 'domain' : 'domains'} · choose one to filter
+              products
+            </p>
+          )}
+        </SectionHeading>
 
-        {isError ? (
-          <p role="alert" className="mt-10 text-ink-muted">
-            Couldn’t load domains.{' '}
-            <button onClick={() => refetch()} className="font-medium text-forest underline">
-              Try again
-            </button>
-          </p>
-        ) : (
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
-            {isPending
-              ? Array.from({ length: 5 }, (_, i) => (
-                  <li key={i} className="h-60 animate-pulse rounded-2xl bg-sage" aria-hidden />
-                ))
-              : data.map((d, i) => (
-                  <motion.li
-                    key={d.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.45, delay: (i % 5) * 0.05 }}
-                  >
+        <div className="mt-10">
+          {domains.isPending ? (
+            <div className="grid auto-rows-[11rem] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {SPANS.map((s, i) => (
+                <Skeleton key={i} className={cn('h-full rounded-3xl', s)} />
+              ))}
+            </div>
+          ) : domains.isError ? (
+            <ErrorState
+              size="compact"
+              title="Couldn’t load domains"
+              onRetry={() => domains.refetch()}
+              retrying={domains.isFetching}
+            />
+          ) : list.length === 0 ? null : (
+            <>
+              <ul className="grid auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[12rem] sm:gap-4 lg:grid-cols-4">
+                {featured.map((d, i) => (
+                  <li key={d.id} className={cn(i === 0 && 'col-span-2', SPANS[i])}>
                     <DomainTile
                       domain={d}
+                      feature={i === 0}
                       selected={d.id === selectedId}
-                      onClick={() => onSelect(d.id === selectedId ? undefined : d.id)}
+                      className="size-full"
+                      onSelect={() => onSelect(d.id === selectedId ? undefined : d.id)}
                     />
-                  </motion.li>
+                  </li>
                 ))}
-          </ul>
-        )}
+              </ul>
+              {rest.length > 0 && (
+                <>
+                  {showAll && (
+                    <ul className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+                      {rest.map((d) => (
+                        <li key={d.id}>
+                          <DomainTile
+                            domain={d}
+                            selected={d.id === selectedId}
+                            className="h-40 w-full"
+                            onSelect={() => onSelect(d.id === selectedId ? undefined : d.id)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-8 flex justify-center">
+                    <button
+                      type="button"
+                      aria-expanded={showAll}
+                      onClick={() => setShowAll((v) => !v)}
+                      className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-medium text-forest shadow-card ring-1 ring-line transition hover:ring-forest/40"
+                    >
+                      {showAll ? 'Show fewer domains' : `Show all ${list.length} domains`}
+                      <ChevronDown
+                        aria-hidden
+                        className={cn('size-4 transition-transform', showAll && 'rotate-180')}
+                      />
+                    </button>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </Container>
     </section>
   )

@@ -35,7 +35,9 @@ export type ProductSummary = Pick<
   Product,
   'id' | 'name' | 'price' | 'unit' | 'minimum_order_quantity' | 'primary_image'
 > &
-  Partial<Pick<Product, 'category_id' | 'category_name' | 'seller_id' | 'seller_name'>>
+  Partial<
+    Pick<Product, 'category_id' | 'category_name' | 'seller_id' | 'seller_name' | 'available_stock'>
+  >
 
 export interface ProductList {
   items: Product[]
@@ -50,6 +52,8 @@ export interface ProductFilters {
   domainId?: number
   categoryId?: number
   sellerId?: number
+  minPrice?: number
+  maxPrice?: number
   page?: number
   limit?: number
 }

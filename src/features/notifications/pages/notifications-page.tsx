@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 import { formatDateTime } from '@/lib/date'
 import { getErrorMessage } from '@/lib/errors'
 import { useDocumentTitle } from '@/lib/use-document-title'
+import { useAuthStore } from '@/stores/auth-store'
 import { useNotificationActions } from '../api/use-notification-actions'
 import { useNotifications } from '../api/use-notifications'
 import { NotificationIcon } from '../components/notification-icon'
@@ -21,13 +22,17 @@ function actionLabel(n: AppNotification) {
   return n.notification_type === 'NEW_MESSAGE' ? 'Open conversation' : 'View order'
 }
 
-/** Buyer notification centre. Same data and mutations as the header bell. */
+/** Notification centre (buyer and seller). Same data and mutations as the header bell. */
 export function NotificationsPage() {
   useDocumentTitle('Notifications')
   const query = useNotifications()
-  const actions = useNotificationActions('BUYER')
+  const role = useAuthStore((st) => (st.user?.role === 'SELLER' ? 'SELLER' : 'BUYER'))
+  const seller = role === 'SELLER'
+  const actions = useNotificationActions(role)
   const [filter, setFilter] = useState<Filter>('all')
 
+  // Sellers see this inside the seller workspace, which already provides the page frame.
+  const Wrapper = seller ? 'div' : Container
   const pages = query.data?.pages
   const all: AppNotification[] = pages?.flatMap((p) => p.notifications) ?? []
   const unread = query.isSuccess ? pages![0].unread_count : undefined
@@ -40,20 +45,26 @@ export function NotificationsPage() {
   ]
 
   return (
-    <Container className="py-10 sm:py-14">
-      <Link
-        to="/account"
-        className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-forest"
-      >
-        <ArrowLeft aria-hidden className="size-4" /> Account
-      </Link>
+    <Wrapper className={seller ? undefined : 'py-10 sm:py-14'}>
+      {!seller && (
+        <Link
+          to="/account"
+          className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-forest"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> Account
+        </Link>
+      )}
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">Your account</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
+            {seller ? 'Seller studio' : 'Your account'}
+          </p>
           <h1 className="mt-3 text-4xl font-semibold text-forest sm:text-5xl">Notifications</h1>
           <p className="mt-3 max-w-xl text-ink-muted">
-            Updates on your orders and new messages from sellers.
+            {seller
+              ? 'New orders, order updates and messages from buyers.'
+              : 'Updates on your orders and new messages from sellers.'}
             {unread !== undefined && unread > 0 && (
               <span className="font-medium text-forest"> {unread} unread.</span>
             )}
@@ -154,7 +165,7 @@ export function NotificationsPage() {
           <>
             <ul className="space-y-3">
               {items.map((n) => {
-                const href = notificationHref(n, 'BUYER')
+                const href = notificationHref(n, role)
                 const working = actions.markingId === n.id
                 return (
                   <li
@@ -248,6 +259,6 @@ export function NotificationsPage() {
           </>
         )}
       </div>
-    </Container>
+    </Wrapper>
   )
 }

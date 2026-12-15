@@ -80,12 +80,15 @@ export function AddressForm({ address, onDone, onCancel, onStale }: Props) {
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       noValidate
       aria-label={isEdit ? 'Edit address' : 'Add address'}
-      className="surface p-5 sm:p-6"
+      className="rounded-3xl bg-paper p-5 shadow-lift ring-2 ring-forest/80 sm:p-7"
     >
-      <h2 className="text-lg font-semibold text-forest">
-        {isEdit ? 'Edit address' : 'Add address'}
+      <h2 className="text-title font-semibold text-forest">
+        {isEdit ? 'Edit address' : 'Add a new address'}
       </h2>
-      <fieldset disabled={pending} className="mt-5 grid gap-5 sm:grid-cols-2">
+      <p className="mt-1 text-sm text-ink-muted">
+        Sellers see this address on the order requests you send with it.
+      </p>
+      <fieldset disabled={pending} className="mt-6 grid gap-x-5 gap-y-4 sm:grid-cols-2">
         <TextField
           label="Full name"
           autoComplete="name"
@@ -127,12 +130,12 @@ export function AddressForm({ address, onDone, onCancel, onStale }: Props) {
         </p>
       )}
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-7 flex flex-wrap gap-3 border-t border-line pt-5">
         <Button type="submit" variant="primary" disabled={pending}>
           {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
           {isEdit ? 'Save changes' : 'Save address'}
         </Button>
-        <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
+        <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
           Cancel
         </Button>
       </div>

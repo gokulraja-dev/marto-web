@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
+import { Avatar } from '@/components/ui/avatar'
 import { OrderStatusBadge, type Order } from '@/features/orders'
 import { cn } from '@/lib/cn'
-import { formatDateTime } from '@/lib/date'
+import { formatDate, formatDateTime, formatTime, dayKey } from '@/lib/date'
+import { useBuyerSkin } from '../skin'
 import type { Conversation } from '../types'
 
 interface Props {
@@ -12,6 +14,13 @@ interface Props {
   participant: string
   participantLoading: boolean
   active: boolean
+  /** Seller logo (buyer side only), from public discovery. */
+  avatarSrc?: string | null
+}
+
+/** Time today, otherwise the date: compact "last activity" for the buyer list. */
+function shortWhen(value: string) {
+  return dayKey(value) === dayKey(new Date().toISOString()) ? formatTime(value) : formatDate(value)
 }
 
 export function ConversationRow({
@@ -20,7 +29,63 @@ export function ConversationRow({
   participant,
   participantLoading,
   active,
+  avatarSrc,
 }: Props) {
+  const buyer = useBuyerSkin()
+  const orderLabel = order?.order_number ?? `Order #${conversation.order_id}`
+
+  if (buyer) {
+    return (
+      <li>
+        <Link
+          to={`/account/messages/${conversation.order_id}`}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'relative flex items-start gap-3 rounded-2xl px-3 py-3 transition-colors',
+            active ? 'bg-paper shadow-card ring-1 ring-line' : 'hover:bg-paper/70',
+          )}
+        >
+          {active && (
+            <span
+              aria-hidden
+              className="absolute top-3 bottom-3 left-0 w-1 rounded-full bg-forest"
+            />
+          )}
+          <Avatar name={participant} src={avatarSrc} size="lg" shape="square" />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="truncate font-semibold text-forest">
+                {participantLoading ? (
+                  <span
+                    aria-hidden
+                    className="inline-block h-4 w-24 animate-pulse rounded-lg bg-sage"
+                  />
+                ) : (
+                  participant
+                )}
+              </span>
+              <time
+                dateTime={conversation.updated_at}
+                title={`Last activity ${formatDateTime(conversation.updated_at)}`}
+                className="shrink-0 text-xs text-ink-muted"
+              >
+                {shortWhen(conversation.updated_at)}
+              </time>
+            </span>
+            <span className="mt-0.5 block truncate font-mono text-xs text-ink-muted">
+              {orderLabel}
+            </span>
+            {order && (
+              <span className="mt-1.5 block">
+                <OrderStatusBadge status={order.status} />
+              </span>
+            )}
+          </span>
+        </Link>
+      </li>
+    )
+  }
+
   return (
     <li>
       <Link
@@ -33,7 +98,7 @@ export function ConversationRow({
       >
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 [overflow-wrap:anywhere] font-mono text-sm font-medium text-forest">
-            {order?.order_number ?? `Order #${conversation.order_id}`}
+            {orderLabel}
           </p>
           {order && (
             <OrderStatusBadge

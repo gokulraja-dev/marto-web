@@ -21,7 +21,7 @@ export function OrderThumb({
     <Photo
       src={data?.primary_image}
       alt=""
-      className={cn('size-14 shrink-0 rounded-xl border border-line', className)}
+      className={cn('size-14 shrink-0 border border-line', className)}
       fallback={
         <span className="text-lg font-semibold text-forest/50">{name.charAt(0).toUpperCase()}</span>
       }

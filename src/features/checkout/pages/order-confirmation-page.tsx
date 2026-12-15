@@ -1,10 +1,12 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { CheckCircle2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ClipboardCheck, Handshake, MessagesSquare } from 'lucide-react'
+import { Avatar } from '@/components/ui/avatar'
 import { buttonStyles } from '@/components/ui/button-styles'
 import { Container } from '@/components/ui/container'
 import { formatPrice, formatQuantity } from '@/lib/format'
 import { OrderStatusBadge } from '@/features/orders'
 import { useDocumentTitle } from '@/lib/use-document-title'
+import { CheckoutSteps } from '../components/checkout-steps'
 import type { ConfirmationState, Order } from '../types'
 
 /** Router state is untrusted input (history can be edited); accept only the expected shape. */
@@ -24,21 +26,24 @@ function readState(value: unknown): ConfirmationState | null {
 
 function OrderCard({ order, sellerName }: { order: Order; sellerName: string | undefined }) {
   return (
-    <article aria-labelledby={`order-${order.id}`} className="surface p-6 sm:p-8">
+    <article
+      aria-labelledby={`order-${order.id}`}
+      className="rounded-3xl bg-paper p-6 shadow-card ring-1 ring-line sm:p-8"
+    >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-            Order request
-          </p>
-          <h2 id={`order-${order.id}`} className="font-mono text-lg font-medium text-forest">
-            {order.order_number}
-          </h2>
-          <p className="mt-2 [overflow-wrap:anywhere] text-sm text-ink-muted">
-            Seller:{' '}
-            <span className="font-medium text-forest">
-              {sellerName ?? 'Seller (name not available)'}
-            </span>
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar name={sellerName ?? 'Seller'} size="lg" shape="square" />
+          <div className="min-w-0">
+            <h2 id={`order-${order.id}`} className="font-mono text-base font-semibold text-forest">
+              {order.order_number}
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-muted [overflow-wrap:anywhere]">
+              to{' '}
+              <span className="font-medium text-forest">
+                {sellerName ?? 'Seller (name not available)'}
+              </span>
+            </p>
+          </div>
         </div>
         <OrderStatusBadge status={order.status} />
       </div>
@@ -62,9 +67,9 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
         ))}
       </ul>
 
-      <div className="flex items-baseline justify-between border-t border-forest pt-4">
+      <div className="flex items-baseline justify-between border-t border-line-strong pt-4">
         <span className="font-medium text-forest">Order total</span>
-        <span className="font-mono text-lg font-medium text-forest">
+        <span className="text-xl font-semibold text-forest tabular-nums">
           {order.total_amount === null ? (
             <span className="text-base">Price on request</span>
           ) : (
@@ -75,9 +80,7 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
 
       <div className="mt-6 grid gap-6 border-t border-line pt-5 sm:grid-cols-2">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-            Delivery address
-          </p>
+          <p className="eyebrow">Delivery address</p>
           <address className="mt-2 [overflow-wrap:anywhere] text-sm not-italic leading-relaxed text-charcoal">
             <span className="font-medium text-forest">{order.delivery_full_name}</span>
             <br />
@@ -104,9 +107,7 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
         </div>
         {order.notes && (
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
-              Your notes
-            </p>
+            <p className="eyebrow">Your notes</p>
             <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm text-charcoal">
               {order.notes}
             </p>
@@ -118,9 +119,9 @@ function OrderCard({ order, sellerName }: { order: Order; sellerName: string | u
         <Link
           to={`/account/orders/${order.id}`}
           aria-label={`View details for order ${order.order_number}`}
-          className={buttonStyles({ variant: 'outline', size: 'sm' })}
+          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
         >
-          View order details
+          View order details <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
     </article>
@@ -139,48 +140,75 @@ export function OrderConfirmationPage() {
 
   const { orders, sellerNames } = state
   return (
-    <Container className="py-12 sm:py-16">
-      <div className="flex items-start gap-4">
-        <CheckCircle2 aria-hidden className="mt-2 size-8 shrink-0 text-forest" />
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-muted">
-            Checkout complete
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold text-forest sm:text-5xl">
-            {orders.length === 1
-              ? 'Order request submitted'
-              : `${orders.length} order requests submitted`}
-          </h1>
+    <Container className="py-10 sm:py-14">
+      <CheckoutSteps current={2} className="max-w-xl" />
+
+      <div className="relative mt-8 overflow-hidden rounded-[2rem] bg-forest px-6 py-10 text-ivory sm:px-10 sm:py-12">
+        <div aria-hidden className="bg-dots absolute inset-0 opacity-10" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-lime text-forest animate-pop-in">
+            <CheckCircle2 aria-hidden className="size-8" />
+          </span>
+          <div>
+            <p className="font-mono text-eyebrow tracking-[0.14em] text-lime uppercase">
+              Checkout complete
+            </p>
+            <h1 className="mt-2 text-display font-semibold">
+              {orders.length === 1
+                ? 'Order request submitted'
+                : `${orders.length} order requests submitted`}
+            </h1>
+            <p className="mt-2 max-w-2xl text-ivory/75">
+              {orders.length === 1 ? 'Your request has' : 'Your requests have'} been sent, one per
+              seller. Marto has not collected any payment.
+            </p>
+          </div>
         </div>
       </div>
 
-      <section aria-label="What happens next" className="mt-8 max-w-3xl surface-muted p-6">
-        <h2 className="font-semibold text-forest">What happens next</h2>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-charcoal">
-          <li>
-            {orders.length === 1 ? 'Your order has' : 'Your orders have'} been submitted as{' '}
-            {orders.length === 1 ? 'a request' : 'requests'}, one per seller.
-          </li>
-          <li>Each seller must accept the order request before it goes ahead.</li>
-          <li>
-            Payment is arranged directly with each seller. Marto has not collected any payment.
-          </li>
-          <li>You can message each seller from the order’s details page.</li>
-        </ul>
+      <section aria-labelledby="next-title" className="mt-10">
+        <h2 id="next-title" className="text-title font-semibold text-forest">
+          What happens next
+        </h2>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              icon: ClipboardCheck,
+              title: 'The seller reviews it',
+              text: 'Each seller must accept the order request before it goes ahead.',
+            },
+            {
+              icon: MessagesSquare,
+              title: 'You talk on the order',
+              text: 'Message each seller from the order’s details page.',
+            },
+            {
+              icon: Handshake,
+              title: 'You agree the terms',
+              text: 'Payment and delivery are arranged directly with each seller.',
+            },
+          ].map(({ icon: Icon, title, text }) => (
+            <li key={title} className="rounded-3xl bg-mist p-5">
+              <Icon aria-hidden className="size-5 text-forest" />
+              <p className="mt-3 font-semibold text-forest">{title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-muted">{text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <div className="mt-10 grid max-w-3xl grid-cols-1 gap-8">
+      <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-2">
         {orders.map((order) => (
           <OrderCard key={order.id} order={order} sellerName={sellerNames[order.seller_id]} />
         ))}
       </div>
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <Link to="/" className={buttonStyles({ variant: 'accent' })}>
-          Continue browsing
+        <Link to="/account/orders" className={buttonStyles({ variant: 'primary' })}>
+          Go to My orders
         </Link>
-        <Link to="/account/orders" className={buttonStyles({ variant: 'outline' })}>
-          My orders
+        <Link to="/" className={buttonStyles({ variant: 'outline' })}>
+          Continue browsing
         </Link>
         <Link to="/cart" className={buttonStyles({ variant: 'ghost' })}>
           View cart
